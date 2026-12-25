@@ -65,6 +65,8 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#ff8a4c}
 <style>
 .two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:32px}.dir{width:100%;border-collapse:collapse}.dir th,.dir td{text-align:start;padding:9px 6px;border-bottom:1px solid var(--line)}.dir thead th{font-size:14px}
 .dir svg{width:22px;height:22px;vertical-align:-5px;margin-inline-end:5px}.g3{aspect-ratio:16/11;border-radius:4px;overflow:hidden;background:#f6e9c8}#ov{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+#mv{margin-top:6px}#mv[hidden],.mvs canvas[hidden]{display:none}.mvs{display:flex;gap:6px;align-items:flex-start;cursor:pointer}.mvs canvas{flex:1 1 0;min-width:0;width:100%;max-height:38vh;object-fit:contain;background:#06140c;border-radius:4px;display:block}.mvl{display:flex;justify-content:space-between;margin:8px 0 0;font-weight:700}#fr3{width:100%;margin:8px 0}
+.std{margin-top:12px}.std summary{cursor:pointer;font-weight:700;padding:8px 14px;width:max-content;max-width:100%}.std table{width:100%;border-collapse:collapse;font-size:15px}.std th,.std td{text-align:start;padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}.std a{color:inherit}
 @media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style>
@@ -75,9 +77,12 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#ff8a4c}
 </style>
 <section class="band" id="sj" hidden><div class="in"><h2>每一步的關節骨架</h2><p class="soft">照投球的先後順序，每一步都標出全部關節和角度。點圖片可以跳到那一刻。「約」表示那個關節被身體擋住，數字是推估的。</p><ol id="sc"></ol></div></section>
 <section class="band"><div class="in two">
-<div><h2>3D 骨幹模型</h2><div class="g3"><canvas id="ov" aria-label="可旋轉的 3D 骨幹模型"></canvas></div>
+<div id="box3"><h2>3D 骨幹模型</h2><div class="g3"><canvas id="ov" aria-label="可旋轉的 3D 骨幹模型"></canvas></div>
+<div id="mv" hidden><div class="mvs" id="mvs"><canvas id="mvA" aria-label="A 的影片，和 3D 模型同步"></canvas><canvas id="mvB" aria-label="B 的影片，和 3D 模型同步"></canvas></div>
+<p class="mvl"><b id="ph3"></b><span id="cl3"></span></p><input type="range" id="fr3" min="0" max="1000" value="0" aria-label="3D 模型和影片的時間軸">
+<div class="row"><button class="go" id="pp3">播放</button><button id="bk3" aria-label="退一格">−1 格</button><button id="fw3" aria-label="進一格">＋1 格</button><select id="rt3" aria-label="播放速度"><option value="1">1 倍速</option><option value=".5">0.5 倍速</option><option value=".25">0.25 倍速</option><option value=".1">0.1 倍速</option></select></div></div>
 <div class="row" id="vs" style="margin-top:10px"><button data-v="0">斜角</button><button data-v="1">側面</button><button data-v="2">本壘方向</button><button data-v="3">上方</button><button data-z="1.2" aria-label="3D 放大">＋</button><button data-z=".833" aria-label="3D 縮小">−</button><button id="shA" aria-pressed="true">A</button><button id="shB" aria-pressed="true">B</button></div>
-<p class="soft" style="margin-top:8px">左右拖曳可以旋轉。紅色是 A 的投球手臂，藍綠色是 B。前後深度是從單一鏡頭推估的，不是多鏡頭動作捕捉的實測值。</p></div>
+<p class="soft" style="margin-top:8px">左右拖曳可以旋轉。下面的影片和模型是同一刻，會一起動。紅色是 A 的投球手臂，藍綠色是 B。前後深度是從單一鏡頭推估的，不是多鏡頭動作捕捉的實測值。</p></div>
 <div><h2>這一刻，各關節往哪裡動</h2><table class="dir"><thead><tr><th>部位</th><th class="ca">A</th><th class="cb">B</th></tr></thead><tbody id="dirs"></tbody></table></div>
 </div></section>
 <style>
@@ -453,7 +458,7 @@ function mapT(m,o,t){if(m===o)return[t,1];if($('sy').value==='r'){const k=pace(o
 /* 停住時，把目前這一格影片拍下來 */
 function shot(s){const v=s.v,W=v.videoWidth,H=v.videoHeight;if(!W||v.readyState<2||s.busy){s.pic=null;return}const k=Math.min(1,1920/Math.max(W,H)),c=s.pc0||(s.pc0=document.createElement('canvas')),a=Math.round(W*k),b=Math.round(H*k);if(c.width!==a||c.height!==b){c.width=a;c.height=b}try{c.getContext('2d').drawImage(v,0,0,a,b);s.pic=c}catch(e){s.pic=null}}
 function show(s,vt,mt){const r=s.r0||0;s.now=vt-r;s.mt=mt==null?null:mt-r;if(s.live)s.pic=null;else shot(s);if(s.f)s.u=uOf(s,s.now);else if(s.setup&&s.v.duration)$('tm'+s.id).value=1000*vt/s.v.duration;draw(s)}
-function hook(s){const v=s.v;if(v.requestVideoFrameCallback){const f=(n,m)=>{if(!s.sk){s.live=playing||s.solo;s.live?show(s,m.mediaTime,m.mediaTime):show(s,v.currentTime);s.live=0;if(s.solo)soloUI(s);else if(!playing&&s===lead())ui(1)}v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}else v.addEventListener('seeked',()=>show(s,v.currentTime))}
+function hook(s){const v=s.v;if(v.requestVideoFrameCallback){const f=(n,m)=>{s.lf=performance.now();if(!s.sk){s.live=playing||s.solo;s.live?show(s,m.mediaTime,m.mediaTime):show(s,v.currentTime);s.live=0;if(s.solo){soloUI(s);if(see3&&n-(s.s3||0)>45){s.s3=n;scene()}}else if(!playing&&s===lead())ui(1)}v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}else v.addEventListener('seeked',()=>show(s,v.currentTime))}
 async function seekAll(t){const m=lead();if(!m)return;const o=other(m),j=[go(m,t)];if(rd(o)){const[x]=mapT(m,o,t);if(seen(o))j.push(go(o,x));else{o.now=x;if(o.f)o.u=uOf(o,x)}}await Promise.all(j);ui(1)}
 function pause(keep){if(!keep)hush();playing=0;cancelAnimationFrame(raf);for(const s of SS){s.v?.pause();if(s.solo){s.solo=0;s.pic=null;soloUI(s)}}if($('pp'))$('pp').textContent='播放'}
 /* A、B 各自從頭到尾播放整支影片，隨時顯示現在是哪個動作，也能直接跳到某個動作 */
@@ -466,7 +471,7 @@ async function solo(s){if(s.solo){pause();s.now=s.v.currentTime-s.r0;draw(s);sol
  if(!v.requestVideoFrameCallback){const f=()=>{if(!s.solo)return;s.live=1;show(s,v.currentTime);s.live=0;soloUI(s);requestAnimationFrame(f)};f()}}
 async function play(){const m=lead();if(!m)return;const o=other(m),end=m.an[3];if(m.now>=end-.03||m.now<m.an[0]-.05)await seekAll(m.an[0]);playing=1;$('pp').textContent='暫停';const two=()=>seen(o);
  try{m.v.playbackRate=+$('rt').value;const j=[m.v.play()];if(two())j.push(o.v.play());await Promise.all(j)}catch(e){if(playing){pause();say(m,'瀏覽器擋住了播放，請再按一次「播放」。')}return}
- let back=0;const tick=async n=>{if(!playing)return;const t=m.v.currentTime-m.r0,rt=+$('rt').value;if(stopAt!=null&&(t>=stopAt-.008||m.v.ended)){const x=stopAt,f=stopOk;stopAt=stopOk=null;pause(1);await seekAll(x);f?.();return}
+ let back=0;const tick=async n=>{if(!playing)return;for(const s of SS)if(seen(s)&&!s.sk&&!s.v.paused&&s.v.requestVideoFrameCallback&&performance.now()-(s.lf||0)>140){s.live=1;show(s,s.v.currentTime);s.live=0}const t=m.v.currentTime-m.r0,rt=+$('rt').value;if(stopAt!=null&&(t>=stopAt-.008||m.v.ended)){const x=stopAt,f=stopOk;stopAt=stopOk=null;pause(1);await seekAll(x);f?.();return}
   if(!back&&(t>=end-.005||m.v.ended)){back=1;m.v.pause();o.v.pause();await wait(500);if(!playing)return;await seekAll(m.an[0]);if(!playing)return;m.v.play().catch(()=>{});if(two())o.v.play().catch(()=>{});back=0}
   else{m.v.playbackRate=rt;if(!m.v.requestVideoFrameCallback){m.live=1;show(m,m.v.currentTime);m.live=0}
    if(rd(o)){const[x,k]=mapT(m,o,t);if(two()){const d=x-(o.v.currentTime-o.r0);if(Math.abs(d)>.35*Math.max(1,k)&&!o.v.seeking)o.v.currentTime=x+o.r0;else o.v.playbackRate=Math.max(.0625,Math.min(8,rt*k*(1+Math.max(-.6,Math.min(.6,d*3)))));if(o.v.paused&&!o.v.ended)o.v.play().catch(()=>{});if(!o.v.requestVideoFrameCallback){o.live=1;show(o,o.v.currentTime);o.live=0}}else{o.now=x;if(o.f)o.u=uOf(o,x)}}
@@ -482,7 +487,10 @@ const mix=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
 function rig(p){const pel=mix(p[8],p[11],.5),nk=p[1],ch=mix(pel,nk,.63),sp=mix(pel,nk,.3);return{mk:[ch,sp,pel,mix(ch,p[2],.45),mix(ch,p[5],.45)],spine:[p[0],nk,ch,sp,pel],thr:[ch,mix(ch,p[2],.45),p[2],p[3],p[4]],glv:[ch,mix(ch,p[5],.45),p[5],p[6],p[7]],drv:[pel,p[8],p[9],p[10],p[14]],led:[pel,p[11],p[12],p[13],p[15]]}}
 function poly(g,a,w,c){g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();a.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()}
 const COL=[['spine','#4d78ff'],['led','#35d06d'],['drv','#ffab4a'],['glv','#35d06d'],['thr','#ffab4a']];
-function draw(s){const c=$('cv'+s.id),L=lay(s);if(!L)return;const dp=Math.min(2,devicePixelRatio||1),{W,H,k,x,y}=L;if(c.width!==Math.round(W*dp)||c.height!==Math.round(H*dp)){c.width=Math.round(W*dp);c.height=Math.round(H*dp)}const g=c.getContext('2d');g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,W,H);
+/* 3D 模型下面的影片：直接照抄上面播放器的畫面（影片加骨架），所以和模型永遠是同一刻 */
+let see3=0;const mir=s=>{const e=$('mv'+s.id),c=$('cv'+s.id),v=seen(s)&&!!s.f&&c.width>1&&c.clientWidth>0;e.hidden=!v;$('mv').hidden=$('mvA').hidden&&$('mvB').hidden;if(!v||!see3)return;if(e.width!==c.width||e.height!==c.height){e.width=c.width;e.height=c.height}const g=e.getContext('2d');g.clearRect(0,0,e.width,e.height);g.drawImage(c,0,0);if(seen(other(s))){const u=e.width/12;g.font=`800 ${u}px sans-serif`;g.lineWidth=u/5;g.strokeStyle='#0009';g.fillStyle='#fff';g.strokeText(s.id,u*.4,u*1.1);g.fillText(s.id,u*.4,u*1.1)}};
+function draw(s){draw1(s);mir(s)}
+function draw1(s){const c=$('cv'+s.id),L=lay(s);if(!L)return;const dp=Math.min(2,devicePixelRatio||1),{W,H,k,x,y}=L;if(c.width!==Math.round(W*dp)||c.height!==Math.round(H*dp)){c.width=Math.round(W*dp);c.height=Math.round(H*dp)}const g=c.getContext('2d');g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,W,H);
  const px=q=>[q[0]*k+x,q[1]*k+y,q[2],q[3]],vw=s.v.videoWidth,vh=s.v.videoHeight;
  /* 把「這一格影片」和「這一格骨架」畫在同一張圖上，兩者不會差一格。停住時用跳到定位後拍下的那一格，跳轉途中閃過的別格就不會露出來 */
  if(s.busy)return;{const z=s.live?s.v:s.pic||(!s.sk&&s.v.readyState>1?s.v:null);if(z&&s.has)try{g.drawImage(z,x,y,vw*k,vh*k)}catch(e){}}
@@ -562,7 +570,8 @@ function summary(){timing();let t='放入兩支影片並完成分析後，這裡
 /* 六個步驟照固定順序，時間往前走就只會往下一步，不會跳步或倒退 */
 const STEP=['抬腿','跨步','前腳落地','揮臂','出手','收尾'],stepAt=(s,t)=>{const a=s.an,w=Math.min(.02,-a[1]/3);return t>w*.6?5:t>=-w*.6?4:t>a[1]+w?3:t>=a[1]-w?2:t<(s.tk0??a[0]+(a[1]-a[0])*.5)?0:1},phase=(s,t)=>STEP[stepAt(s,t)];
 /* ---- 講評 ----
-   參考值：The Clinician's Guide to Baseball Pitching Biomechanics（Sports Health）與 A Clinician's Guide to Analysis of the Pitching Motion，以成人投手為主 */
+   參考值：The Clinician's Guide to Baseball Pitching Biomechanics（Sports Health）與 A Clinician's Guide to Analysis of the Pitching Motion，兩篇都是回顧文獻，數字混合青少年到職業投手。提醒範圍是自己訂的，見 STD */
+const STD=[['步幅','身高的 66% 到 100%，多在 85% 上下','小於 68% 或大於 98%'],['落地時前膝彎','40° 到 49°，約 45°','小於 30° 或大於 60°'],['落地時手肘彎','74° 到 90°','小於 65° 或大於 115°'],['落地時上臂抬高','78° 到 95°，約 90°','小於 55° 或大於 135°'],['前膝撐直','從約 45° 伸到約 30°','伸直不到 3°'],['出手時上身前傾','30° 到 55°，約 35°','小於 8° 或大於 55°'],['出手時上身側傾（正面拍）','20° 到 30°','大於 36°'],['出手時手肘彎','24° 到 39°','大於 44°'],['出手時上臂抬高','70° 到 94°，約 90°','小於 68° 或大於 118°'],['收尾','沒有數字標準','只描述，不評好壞']];
 const TONE=['符合參考','可以留意','補充'];
 function comment(s){if(!s.f)return[];const o=[],T=s.T,pl=pland(s),pr=s.f[R].p,tl=s.an[1],side=s.view==='side';
  const mx=(a,b)=>{const L=s.f.map(f=>dist(f.p[a],f.p[b])).sort((x,y)=>x-y);return L[Math.floor(L.length*.85)]},LEN={arm:Math.max(mx(2,3),mx(5,6)),fore:Math.max(mx(3,4),mx(6,7)),thigh:Math.max(mx(8,9),mx(11,12)),shank:Math.max(mx(9,10),mx(12,13))};
@@ -574,11 +583,11 @@ function comment(s){if(!s.f)return[];const o=[],T=s.T,pl=pland(s),pr=s.f[R].p,tl
  if(ok(pl,[[2,3,'arm'],[3,4,'fore']],[2,3,4])){const a=180-ang(pl[2],pl[3],pl[4]);add(tl,a>=65&&a<=115?0:1,'落地時手肘彎 '+deg(a),a<65?'比參考的 90° 左右直，手臂可能還沒收到位，或前腳落地得比較早。':a>115?'比參考的 90° 左右彎。':'接近參考的 90° 左右。',{at:[3],tri:[2,3,4]})}else skip++;
  if(ok(pl,[[2,3,'arm']],[2,3,8])){const a=abd(pl);add(tl,a<55||a>135?1:a>=72&&a<=108?0:2,'落地時上臂抬 '+deg(a),a<55?'手肘明顯比肩膀低。參考值是 90° 左右，也就是上臂大約和肩膀同高。':a>135?'手肘明顯比肩膀高。參考值是 90° 左右；有研究發現，落地時抬得較高的投手，手肘負擔也較大。':a>=72&&a<=108?'在參考的 90° 附近。':'和參考的 90° 有差距，但還在單鏡頭的誤差範圍內，不能當成問題。',{at:[3,2],tri:[3,2,8]})}else skip++;
  if(kok(pl)&&kok(pr)){const a=kn(pl),b=kn(pr),d=a-b;add(0,d>=3?0:1,d>=3?'前膝撐直了 '+deg(d):d<-3?'前膝又多彎了 '+deg(-d):'前膝幾乎沒有伸直',d>=3?`從 ${deg(a)} 變成 ${deg(b)}。前腳有撐住，力量比較容易往上傳到手臂。`:`從 ${deg(a)} 變成 ${deg(b)}。一般會從 45° 左右伸到 30° 左右；沒有撐直時，力量較難往上傳。可以從前腳的單腳肌力和落地位置找原因。`,{at:[12],tri:[11,12,13]})}else skip++;
- if(side){const a=tilt(s,pr);add(0,a<8||a>55?1:a<24?2:0,'出手時上身前傾 '+deg(a),a<8?'上身幾乎是直的，參考值是 30° 到 36°。研究中前傾較多和球速較快有關。':a<24?'比參考的 30° 到 36° 小。但單鏡頭量到的前傾可能偏小，這項先當參考就好。':a>55?'比參考的 30° 到 36° 多，注意會不會影響平衡和控球。':'在參考範圍附近。',{at:[1],up:1})}
- else{const a=tilt(s,pr);add(0,a>=8&&a<=36?0:1,'出手時上身側傾 '+deg(a),a>36?'往投球手的另一側倒得比較多。側傾大常和球速較快有關，但也會增加手肘負擔。':a<8?'上身比較直，這本身不是問題。':'在常見的 23° 上下。',{at:[1],up:1})}
+ if(side){const a=tilt(s,pr);add(0,a<8||a>55?1:a<24?2:0,'出手時上身前傾 '+deg(a),a<8?'上身幾乎是直的，參考值是 30° 到 36°。文獻提到，前膝沒撐直、上身前傾又不足的投手，球速比較慢。':a<24?'比參考的 30° 到 36° 小。但單鏡頭量到的前傾可能偏小，這項先當參考就好。':a>55?'比參考的 30° 到 36° 多，注意會不會影響平衡和控球。':'在參考範圍附近。',{at:[1],up:1})}
+ else{const a=tilt(s,pr);add(0,a<8?2:a<=36?0:1,'出手時上身側傾 '+deg(a),a>36?'往投球手的另一側倒得比較多，參考值大約 20° 到 30°。文獻引用的研究發現，側傾越大，手肘負擔越大。':a<8?'上身比較直，這本身不是問題。':'在參考的 20° 到 30° 附近。',{at:[1],up:1})}
  if(ok(pr,[[2,3,'arm'],[3,4,'fore']],[2,3,4])){const a=180-ang(pr[2],pr[3],pr[4]);add(0,a<=44?0:1,'出手時手肘彎 '+deg(a),a<=44?'手臂有伸展開，參考值大約 24° 到 39°。':'比參考的 24° 到 39° 彎。也可能是自動判斷的出手點早了一點。',{at:[3],tri:[2,3,4]})}else skip++;
  if(ok(pr,[[2,3,'arm']],[2,3,8])){const a=abd(pr);if(a<68||a>118)add(0,1,'出手時上臂抬 '+deg(a),a<68?'手肘位置偏低。參考值是 90° 左右。':'手肘位置偏高。參考值是 90° 左右。',{at:[3,2],tri:[3,2,8]});else add(0,0,'出手時上臂抬 '+deg(a),'在參考的 90° 附近，上臂和肩膀大約成一直線。',{at:[3,2],tri:[3,2,8]})}
- const e=s.f[N-1],f=e.t<.12*Math.max(.8,-s.f[0].t);if(f)add(e.t,2,'沒有拍到收尾','出手後影片很快就結束，所以無法評論手臂怎麼減速。',{at:[4]});else{const low=e.p[4][1]>hip(e.p)[1]-.15*T;add(e.t,low?0:1,low?'收尾有把手臂甩完':'收尾時手停得比較高',low?'手順勢降到腰部附近，減速的距離比較長。':'手沒有順勢往下甩完，減速的距離可能比較短。也可能是影片太早結束。',{at:[4]})}
+ const e=s.f[N-1],f=e.t<.12*Math.max(.8,-s.f[0].t);if(f)add(e.t,2,'沒有拍到收尾','出手後影片很快就結束，所以無法評論手臂怎麼減速。',{at:[4]});else{const low=e.p[4][1]>hip(e.p)[1]-.15*T;add(e.t,2,low?'收尾有把手臂甩完':'收尾時手停得比較高',low?'手順勢降到腰部附近。這項文獻沒有給標準，只描述看到的動作。':'手停在腰部以上，也可能是影片太早結束。這項文獻沒有給標準，只描述看到的動作。',{at:[4]})}
  o.skip=skip;return o}
 /* 逐則播放：播到那一刻停下來，標出部位並顯示評語 */
 let talking=0,talkId=0,stopAt=null,stopOk=null;
@@ -601,10 +610,10 @@ function steps(){const A=SS.filter(s=>rd(s)&&s.f);$('sj').hidden=!A.length;if(!A
  for(const b of $('sc').querySelectorAll('button'))stepPic(b.firstChild,S[b.dataset.s],+b.dataset.t)}
 $('sc').onclick=e=>{const b=e.target.closest('button');if(!b)return;pause();const s=S[b.dataset.s],m=lead();if(m&&m!==s)seekAll(mapT(s,m,+b.dataset.t)[0]);else seekAll(+b.dataset.t);$('pl').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 function notes(){for(const s of SS)s.cs=rd(s)&&s.f?comment(s):[];const A=SS.filter(s=>s.cs.length);$('tk').hidden=!A.length;
- $('cl2').innerHTML=!A.length?'':`<div class="${A.length>1?'pair2':''}">${A.map(s=>`<div><h3>${A.length>1?s.id+' 的講評':'講評'}</h3>${s.cs.map((c,i)=>`<button class="it" data-s="${s.id}" data-i="${i}"><span class="t${c.k}">${TONE[c.k]}</span><b>${c.title}</b><br>${c.text}</button>`).join('')}${s.cs.skip?`<p>有 ${s.cs.skip} 項因為手腳朝向鏡頭或被擋住，量不準，所以不評論。</p>`:''}</div>`).join('')}</div><p>點任一則會跳到那個畫面。參考值以成人投手為主，出自<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9950989">投球生物力學臨床指南</a>與<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6542879/">投球動作分析指南</a>。單一鏡頭量的角度會有誤差，超出範圍不等於動作錯誤，也不能判斷會不會受傷。</p>`}
+ $('cl2').innerHTML=!A.length?'':`<div class="${A.length>1?'pair2':''}">${A.map(s=>`<div><h3>${A.length>1?s.id+' 的講評':'講評'}</h3>${s.cs.map((c,i)=>`<button class="it" data-s="${s.id}" data-i="${i}"><span class="t${c.k}">${TONE[c.k]}</span><b>${c.title}</b><br>${c.text}</button>`).join('')}${s.cs.skip?`<p>有 ${s.cs.skip} 項因為手腳朝向鏡頭或被擋住，量不準，所以不評論。</p>`:''}</div>`).join('')}</div><p>點任一則會跳到那個畫面。單一鏡頭量的角度會有誤差，超出範圍不等於動作錯誤，也不能判斷會不會受傷。</p><details class="std"><summary>這些標準怎麼來的</summary><p>參考值取自兩篇運動醫學的回顧文獻：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9950989">投球生物力學臨床指南</a>（2022）與<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6542879/">投球動作分析指南</a>（2019）。右邊「提醒」的範圍不是文獻訂的，是這個 App 考量單鏡頭誤差，自己放寬後訂的。</p><table><tr><th>項目</th><th>文獻的數字</th><th>超過多少才提醒</th></tr>${STD.map(r=>`<tr>${r.map((x,i)=>i?`<td>${x}</td>`:`<th>${x}</th>`).join('')}</tr>`).join('')}</table><p>這些數字混合了青少年到職業投手，文獻沒有按年齡分開。年紀小的投手，步幅和膝蓋彎曲本來就可能比較小。</p></details>`}
 /* 跟著時間更新的部分 */
 function ui(full){const m=lead();if(!m){$('ph').textContent='';$('cl').textContent='';$('st').innerHTML='';$('st').dataset.k='';$('lv').innerHTML='';$('dirs').innerHTML='';chart();scene();return}
- const a=m.an[0],b=m.an[3],t=m.now;if(document.activeElement!==$('fr')||playing)$('fr').value=1000*(t-a)/(b-a);const ts=nw(m);$('ph').textContent=phase(m,ts);const sp=stepAt(m,ts),no=m.nolift&&(m.tk0??0)<=a+.01;if($('st').dataset.k!==sp+'|'+no){$('st').dataset.k=sp+'|'+no;$('st').innerHTML=STEP.map((n,i)=>`<li${i===sp?' aria-current="step"':i<sp?' class="dn"':''}${!i&&no?' class="na"':''}>${n}</li>`).join('')}$('cl').textContent=Math.abs(ts)<.012?'出手瞬間':`出手${t>0?'後':'前'} ${Math.abs(t).toFixed(2)} 秒`;
+ const a=m.an[0],b=m.an[3],t=m.now;if(document.activeElement!==$('fr')||playing)$('fr').value=1000*(t-a)/(b-a);if(document.activeElement!==$('fr3')||playing)$('fr3').value=1000*(t-a)/(b-a);const ts=nw(m);$('ph').textContent=$('ph3').textContent=phase(m,ts);const sp=stepAt(m,ts),no=m.nolift&&(m.tk0??0)<=a+.01;if($('st').dataset.k!==sp+'|'+no){$('st').dataset.k=sp+'|'+no;$('st').innerHTML=STEP.map((n,i)=>`<li${i===sp?' aria-current="step"':i<sp?' class="dn"':''}${!i&&no?' class="na"':''}>${n}</li>`).join('')}$('cl').textContent=$('cl3').textContent=Math.abs(ts)<.012?'出手瞬間':`出手${t>0?'後':'前'} ${Math.abs(t).toFixed(2)} 秒`;
  const P=SS.map(s=>s.f&&!s.busy?at(s,nw(s)):null),two=P[0]&&P[1];
  $('lv').innerHTML=!P[0]&&!P[1]?'':`<tr><th>這一刻</th>${P[0]?'<th class="oa">A</th>':''}${P[1]?'<th class="ob">B</th>':''}${two?'<th>差</th>':''}</tr>`+Object.values(K).map(([n,f])=>{const v=SS.map((s,i)=>P[i]?Math.round(f(s,P[i])):null);return`<tr><td>${n}</td>${v.map((x,i)=>x==null?'':`<td class="${i?'ob':'oa'}">${x}°</td>`).join('')}${two?`<td><b>${Math.abs(v[0]-v[1])}°</b></td>`:''}</tr>`}).join('');
  $('dirs').innerHTML=[4,3,2,0,-1,13].map(j=>`<tr><th>${j<0?'骨盆':JN[j]}</th>${SS.map((s,i)=>{if(!P[i])return'<td>—</td>';const e=Math.min(N-1,s.u+1),n=at(s,tOf(s,e)),c=camAt(s,s.u),d=camAt(s,e),p=j<0?hip(P[i]):P[i][j],q=j<0?hip(n):n[j],x=(q[0]+d[0]-p[0]-c[0])/s.T,y=(q[1]+d[1]-p[1]-c[1])/s.T,w=words(x,y,s);return`<td>${w==='幾乎不動'?'':`<svg class="${i?'cb':'ca'}" viewBox="-12 -12 24 24" style="transform:rotate(${Math.atan2(y,x)*180/Math.PI}deg)"><path d="M-10 0H8M1-7 9 0 1 7" fill="none" stroke="currentColor" stroke-width="3.4"/></svg>`}${w}</td>`}).join('')}</tr>`).join('');
@@ -660,6 +669,9 @@ $('cl2').onclick=e=>{const b=e.target.closest('.it');if(b)one(S[b.dataset.s],+b.
 /* 按一次就換一張畫面；同一張畫面停很多格時，不會按了沒反應 */
 const nx=(s,d)=>{const P=s.pc,t=s.now+s.r0,i=P?.length?picAt(s,t):-1,q=i<0?null:P[i+d],e=q&&(q.a+q.b)/2;return q&&Math.abs(e-t)<.2?e-s.r0:s.now+d/30};
 const hop=d=>{pause();const m=lead();if(m){const t=nx(m,d);seekAll(opt.fx?Math.max(-m.r0,Math.min(m.v.duration-.02-m.r0,t)):Math.max(m.an[0],Math.min(m.an[3],t)))}};$('bk').onclick=()=>hop(-1);$('fw').onclick=()=>hop(1);
+$('pp3').onclick=()=>$('pp').onclick();$('bk3').onclick=()=>hop(-1);$('fw3').onclick=()=>hop(1);$('rt3').onchange=e=>$('rt').value=e.target.value;$('rt').addEventListener('change',e=>$('rt3').value=e.target.value);$('fr3').addEventListener('input',e=>{pause();const m=lead();if(m)seekAll(m.an[0]+(m.an[3]-m.an[0])*e.target.value/1000)});$('mvs').onclick=()=>$('pp').onclick();
+new MutationObserver(()=>$('pp3').textContent=$('pp').textContent).observe($('pp'),{childList:true,characterData:true,subtree:true});
+new IntersectionObserver(E=>{see3=E[E.length-1].isIntersecting?1:0;if(see3)SS.forEach(mir)},{rootMargin:'120px'}).observe($('box3'));
 $('fr').addEventListener('input',e=>{pause();const m=lead();if(m)seekAll(m.an[0]+(m.an[3]-m.an[0])*e.target.value/1000)});
 $('jp').onclick=e=>{const j=e.target.dataset.j,m=lead();if(!j||!m)return;pause();seekAll(j==='3'?m.an[3]*.6:m.an[j])};
 /* 時間點判錯時，把目前這一格直接設成正確的時間點，馬上重算 */
@@ -702,7 +714,7 @@ window.pitchInUse=()=>SS.some(s=>s.busy||s.has&&!s.isDef);S.A.name=S.B.name='還
 }
 </script><script>
 /* 離線：把所有檔案存進裝置，之後由 sw.js 從裝置讀取 */
-{const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "heavy-1.bin", "heavy-2.bin", "pose.js", "pose_landmark_full.tflite", "pose_solution_packed_assets.data", "pose_solution_packed_assets_loader.js", "pose_solution_simd_wasm_bin.js", "pose_solution_simd_wasm_bin.wasm", "pose_web.binarypb"],C='pitch-v2',VER='20261225-7',ns=document.getElementById('ns'),up=document.getElementById('upd'),b=document.getElementById('ins');let ask=null;
+{const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "heavy-1.bin", "heavy-2.bin", "pose.js", "pose_landmark_full.tflite", "pose_solution_packed_assets.data", "pose_solution_packed_assets_loader.js", "pose_solution_simd_wasm_bin.js", "pose_solution_simd_wasm_bin.wasm", "pose_web.binarypb"],C='pitch-v2',VER='20261225-8',ns=document.getElementById('ns'),up=document.getElementById('upd'),b=document.getElementById('ins');let ask=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;b.hidden=false});b.onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;b.hidden=true};addEventListener('appinstalled',()=>b.hidden=true);
 /* 自動更新：有網路時看看有沒有新版，先存好再換上；正在用影片時不打斷，改顯示按鈕 */
 let last=0,tried='',fresh=0;try{tried=sessionStorage.getItem('pv')||'';fresh=tried===VER;sessionStorage.removeItem('pv')}catch(e){}const go=v=>{try{sessionStorage.setItem('pv',v)}catch(e){}location.reload()},check=async()=>{if(!navigator.onLine||Date.now()-last<60000)return;last=Date.now();try{const q=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!q.ok)return;const v=(await q.text()).trim();if(!v||v===VER)return;
