@@ -34,7 +34,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#ff8a4c}
 .hint{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;padding:12px;text-align:center;color:#d9e8df;pointer-events:none}.one .slot.empty{display:none}#addb{display:flex;margin-top:4px;min-height:52px}
 .pb{position:absolute;left:0;right:0;bottom:0;background:#06150ddd;padding:8px 10px;font-size:14px}.pb i{display:block;height:5px;background:#ff8a4c;width:0;border-radius:3px;margin-top:4px}
 .setup{padding-top:8px}.setup p,.msg{font-size:14px;margin:6px 0;color:#d9e8df}.setup .row{margin-bottom:8px}.go{background:#ff8a4c;color:#1d0d03;border-color:#ff8a4c}
-.ctl{position:sticky;bottom:0;background:var(--grass);padding:6px 0 10px;z-index:3}.now{display:flex;justify-content:space-between;font-weight:600}.ctl .row{gap:6px}.ctl button,.ctl select{padding:8px 10px}
+.ctl{position:sticky;bottom:0;background:var(--grass);padding:6px 0 10px;z-index:3}.now{display:flex;justify-content:space-between;font-weight:600}#st{list-style:none;display:flex;gap:3px;margin:4px 0 2px;padding:0;font-size:12px;line-height:1.3;text-align:center}#st li{flex:1 1 0;min-width:0;white-space:nowrap;padding-top:4px;border-top:4px solid #ffffff40;color:#d5e3da}#st li:nth-child(3){flex-grow:1.35}#st li.dn{border-color:#ffffffb0}#st li[aria-current]{border-color:#ff8a4c;color:#fff;font-weight:800}#st li.na{text-decoration:line-through;border-top-style:dashed}.ctl .row{gap:6px}.ctl button,.ctl select{padding:8px 10px}
 #pp{background:#ff8a4c;color:#1d0d03;border-color:#ff8a4c;min-width:76px}
 #lv{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}#lv td,#lv th{padding:5px 4px;border-top:1px solid #ffffff2e;text-align:end}#lv th:first-child,#lv td:first-child{text-align:start}.oa{color:#ffb185}.ob{color:#93d0ff}
 #pl.full{position:fixed;inset:0;z-index:50;padding:max(8px,env(safe-area-inset-top,0px)) 8px max(6px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}#pl.full #slots{flex:1;min-height:0;margin-top:6px;grid-template-rows:minmax(0,1fr)}#pl.full .slot{display:flex;flex-direction:column;min-height:0}#pl.full .mA #sB,#pl.full .mO #sB,#pl.full .mB #sA,#pl.full .slot.empty{display:none}
@@ -43,13 +43,14 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#ff8a4c}
 </style>
 <section class="band top"><div class="in">
 <h1>投球動作比對</h1><p id="lead">選一或兩支影片，就會自動分析，把骨架貼在人身上。</p>
-<div class="row" id="net" style="margin-bottom:10px;font-size:15px" role="status"><span id="ns">正在準備離線使用…</span><button id="ins" hidden>安裝到主畫面</button></div>
+<div class="row" id="net" style="margin-bottom:10px;font-size:15px" role="status"><span id="ns">正在準備離線使用…</span><button id="upd" class="go" hidden>有新版，立即更新</button><button id="ins" hidden>安裝到主畫面</button></div>
 <div id="pl">
 <div class="row" id="md" hidden><button data-m="S">並排</button><button data-m="O">B 的骨架疊到 A</button><button data-m="A">只看 A</button><button data-m="B">只看 B</button></div>
 <label class="pick" id="addb" hidden>＋ 加入第二支影片來比較<input type="file" id="fileB2" accept="video/*"></label>
 <div id="slots"></div>
 <div class="ctl">
 <div class="now"><span id="ph"></span><span id="cl"></span></div>
+<ol id="st" aria-label="投球步驟"></ol>
 <input type="range" id="fr" min="0" max="1000" value="0" aria-label="時間軸">
 <div class="row"><button id="pp">播放</button><button id="bk" aria-label="退一格">−1 格</button><button id="fw" aria-label="進一格">＋1 格</button><select id="rt" aria-label="播放速度"><option value="1">1 倍速</option><option value=".5">0.5 倍速</option><option value=".25">0.25 倍速</option><option value=".1">0.1 倍速</option></select><button id="fs">放大播放</button></div>
 <div class="row" id="jp" style="margin-top:6px"><button data-j="0">抬腳</button><button data-j="1">前腳落地</button><button data-j="2">出手</button><button data-j="3">收尾</button><button id="tk" class="go">講評播放</button></div>
@@ -239,38 +240,57 @@ function weave(R,T){for(const[g,far]of[[[3,4,5,6,7],[[25,26],[27,28]]],[[0,1,2],
 /* 出手姿勢分數：前腳跨開、手臂伸直、手在頭的前方而且不低。和影片快慢無關。L 是左投 */
 function relPose(r,L,T){const q=r.q,w=q[L?15:16],e=q[L?13:14],h=q[L?11:12],ld=q[L?28:27],dr=q[L?27:28],hd=mix(q[7],q[8],.5),sx=(ld[0]-dr[0])/T,d=Math.sign(sx)||1,f=(w[0]-hd[0])*d/T,up=(r.h[1]-w[1])/T,el=ang(h,e,w),st=Math.hypot(sx,(ld[1]-dr[1])/T,.85*((ld[3]||0)-(dr[3]||0))/(r.wt||.5)),S=Math.max(0,Math.min(1,(Math.abs(sx)-.45)/.5));
  return{f,up,el,st,S,x:S*Math.min(1.1,f)*1.1+(1-S)*.6+Math.min(1.5,st)*.7+Math.min(1,up)*.5+Math.max(-1,Math.min(1,(el-120)/50))*.5-(up<.35?1.5:0)-(f<.1?1.2*S:0)+(Math.min(1,w[2])-1)*.5}}
-/* 找出一球的五個時間點：抬腳、膝蓋最高、前腳落地、出手、收尾結束。
-   全部用「前腳相對後腳」「手相對肩膀」來量，鏡頭移動、影片快慢、左右投都不影響 */
+/* 一球 = 前腳抬高 → 跨步 → 揮臂 → 手往下收。把整串動作一起評分，不只看單一格，
+   所以預備動作、走路、接球不會被當成投球；用的都是比例，慢動作和一般速度都適用 */
+function pSig(R,L,T){const n=R.length,I=L?{w:15,e:13,s:11,ow:16,la:28,lk:26,lh:24,da:27,dk:25,dh:23}:{w:16,e:14,s:12,ow:15,la:27,lk:25,lh:23,da:28,dk:26,dh:24},H=Math.hypot,md=v=>v.map((x,i)=>i&&i<n-1?[v[i-1],x,v[i+1]].sort((p,q)=>p-q)[1]:x),sg=f=>md(R.map(f)),kk=Math.max(1,Math.round(n*.009));
+ const sp=(w,s)=>{const W=R.map(r=>[(r.q[w][0]-r.q[s][0])/T,(r.q[w][1]-r.q[s][1])/T]);return md(R.map((_,i)=>{const a=Math.max(0,i-kk),b=Math.min(n-1,i+kk),d=R[b].t-R[a].t;return H(W[b][0]-W[a][0],W[b][1]-W[a][1])/Math.max(.008,d)}))};
+ return{n,I,V:sp(I.w,I.s),O:sp(I.ow,I.s===11?12:11),up:sg(r=>(r.h[1]-r.q[I.w][1])/T),el:sg(r=>ang(r.q[I.s],r.q[I.e],r.q[I.w])),wd:sg(r=>dist(r.q[I.w],r.q[I.ow])/T),sx:sg(r=>(r.q[I.la][0]-r.q[I.da][0])/T),S:sg(r=>H((r.q[I.la][0]-r.q[I.da][0])/T,(r.q[I.la][1]-r.q[I.da][1])/T*.6,.6*((r.q[I.la][3]||0)-(r.q[I.da][3]||0))/(r.wt||.5))),kd:sg(r=>(r.q[I.dk][1]-r.q[I.lk][1])/T),ad:sg(r=>(r.q[I.da][1]-r.q[I.la][1])/T),hx:sg(r=>(r.q[I.w][0]-(r.q[7][0]+r.q[8][0])/2)/T),dz:sg(r=>((r.q[I.la][3]||0)-(r.q[I.da][3]||0))/(r.wt||.5)),hz:sg(r=>((r.q[I.w][3]||0)-((r.q[7][3]||0)+(r.q[8][3]||0))/2)/(r.wt||.5))}}
+/* 手在頭的前面多少（往本壘方向）；正面、背面拍時改用推估的前後深度 */
+const pFwd=(s,i,x,z)=>{const l=Math.hypot(x,z*.8);return l<.3?0:(s.hx[i]*x+.8*s.hz[i]*z*.8)/l};
+function pFit(R,L,T,no){const s=pSig(R,L,T),n=s.n,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),vt=[...s.V.filter((_,i)=>s.up[i]>.1),...s.O].sort((a,b)=>b-a),top=Math.max(vt[Math.floor(vt.length*.01)]||0,1e-6);let best={x:-9,k:-1,r:-1};
+ for(let r=2;r<n;r++){const tr=R[r].t;if(no&&tr>=no[0]&&tr<=no[1])continue;
+  const ex=cl((s.el[r]-112)/30),A=1.3*cl(s.V[r]/top)+.35*cl((s.V[r]-s.O[r])/top*1.5,-1)+.5*cl((s.el[r]-100)/45)+.3*cl(s.up[r])-(s.up[r]<.2?1.5:0)-1.3*cl((.6-s.wd[r])/.35)*(1-ex)+.4*cl(relPose(R[r],L,T).x,-1,3.2);
+  if(A<.6)continue;let Sm=0,bh=9;
+  for(let k=r-1;k>=0;k--){Sm=Math.max(Sm,Math.min(s.S[k],k+1<n?s.S[k+1]:9));const d=tr-R[k].t;const sd=Math.sign(s.sx[r])||1;bh=Math.min(bh,s.hx[k]*sd);if(d<.18)continue;
+   const up=(cl((s.kd[k]-.12)/.4)*.8+cl((s.ad[k]-.1)/.45)*.6)*(1-.7*cl((s.S[k]-.9)/.6));if(up<.1&&k)continue;
+   const dir=Math.sign(s.sx[r])||1,S0=cl((Math.abs(s.sx[r])-.45)/.5);let dn=0,j=r+1;for(;j<n&&R[j].t-tr<=d*.6;j++)dn=Math.max(dn,s.up[r]-s.up[j]);const cov=cl((R[j-1].t-tr)/(d*.4)),Q=s.V[r]*d;
+   let x=A+1.2*up+.9*cl((Sm-.45)/.9)+cov*.7*cl(dn/1.1)+(1-cov)*.35-.7*cl((s.ad[r]-.35)/.4)+S0*(.6*cl(s.hx[r]*dir/.8,-1)+.9*cl((s.hx[r]*dir-bh)/1.7)-.8)+(1-S0)*(.5*cl(pFwd(s,r,s.sx[r],s.dz[r])/.8,-1)-.2)+.5*cl((Sm-s.S[k]-.3)/.8)-.9*cl((5-Q)/4)-.5*cl((Q-45)/40)-.5*cl(s.S[k]-1.1);
+   if(up<.25)x-=.5*(1-up/.25);if(x>best.x)best={x,k,r,top}}}
+ return best}
 function events(R,left,T,tp,fr){
- const n=R.length,I=left?{w:15,e:13,s:11,la:28,lk:26,lh:24,da:27}:{w:16,e:14,s:12,la:27,lk:25,lh:23,da:28},H=Math.hypot,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
- const sig=f=>{const v=R.map(f);return v.map((x,i)=>{const a=[v[Math.max(0,i-1)],x,v[Math.min(n-1,i+1)]].sort((p,q)=>p-q);return a[1]})};
- const D=R.map(r=>[(r.q[I.la][0]-r.q[I.da][0])/T,(r.q[I.la][1]-r.q[I.da][1])/T]),kk=Math.max(1,Math.round(n*.009)),av=v=>v.map((_,i)=>{let a=0,c=0;for(let j=Math.max(0,i-kk+1);j<=Math.min(n-1,i+kk-1);j++){a+=v[j];c++}return a/c}),s2=av(sig((r,i)=>H(...D[i]))),zw=cl((1.6-[...s2].sort((a,b)=>b-a)[Math.floor(n*.05)])/.6),S=av(sig((r,i)=>H(...D[i],.85*zw*((r.q[I.la][3]||0)-(r.q[I.da][3]||0))/(r.wt||.5)))),hL=av(sig((r,i)=>-D[i][1])),kL=av(sig(r=>(r.q[I.lh][1]-r.q[I.lk][1])/T));
- const W=R.map(r=>[(r.q[I.w][0]-r.q[I.s][0])/T,(r.q[I.w][1]-r.q[I.s][1])/T]),dt=i=>Math.max(.008,R[i+1].t-R[i].t),V=sig((_,i)=>{const a=Math.max(0,i-kk),b=Math.min(n-1,i+kk);return H(W[b][0]-W[a][0],W[b][1]-W[a][1])/Math.max(.008,R[b].t-R[a].t)});
- const el=sig(r=>{const a=r.q[I.s],b=r.q[I.e],c=r.q[I.w],x=Math.abs(Math.atan2(a[1]-b[1],a[0]-b[0])-Math.atan2(c[1]-b[1],c[0]-b[0]))*180/Math.PI;return x>180?360-x:x}),up=sig(r=>(r.h[1]-r.q[I.w][1])/T);
+ const s=pSig(R,left,T),{n,I,V,el,up,sx}=s,H=Math.hypot,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),F=pFit(R,left,T),dt=i=>Math.max(.008,R[i+1].t-R[i].t);
+ const kk=Math.max(1,Math.round(n*.009)),av=v=>v.map((_,i)=>{let a=0,c=0;for(let j=Math.max(0,i-kk+1);j<=Math.min(n-1,i+kk-1);j++){a+=v[j];c++}return a/c}),md=f=>{const v=R.map(f);return v.map((x,i)=>i&&i<n-1?[v[i-1],x,v[i+1]].sort((p,q)=>p-q)[1]:x)};
+ const D=R.map(r=>[(r.q[I.la][0]-r.q[I.da][0])/T,(r.q[I.la][1]-r.q[I.da][1])/T]),s2=av(md((r,i)=>H(...D[i]))),zw=cl((1.6-[...s2].sort((a,b)=>b-a)[Math.floor(n*.05)])/.6),S=av(md((r,i)=>H(...D[i],.85*zw*((r.q[I.la][3]||0)-(r.q[I.da][3]||0))/(r.wt||.5)))),hL=av(s.ad),kL=av(s.kd);
+ let k0=F.k,r0=F.r;if(fr!=null){r0=Math.max(1,fr);if(k0<0||k0>=r0)k0=0}else if(r0<0){r0=n-1;k0=0}
+ const d0=R[r0].t-R[k0].t,near=[];for(let i=1;i<n;i++)if(R[i].t>R[k0].t+d0*.45&&R[i].t<R[r0].t+Math.max(.1,d0*.22))near.push(i);if(!near.length)near.push(r0);
  /* 出手 */
- const sx=D.map(d=>d[0]),near=R.map((r,i)=>i).filter(i=>tp==null||Math.abs(R[i].t-tp)<Math.max(.12,(R[n-1].t-R[0].t)*.16)),dir=Math.sign(near.reduce((a,i)=>a+sx[i],0))||1,side=near.reduce((a,i)=>a+Math.abs(sx[i]),0)/near.length>.75;
- const fw=sig(r=>(r.q[I.w][0]-(r.q[7][0]+r.q[8][0])/2)*dir/T),vm=Math.max(...near.filter(i=>up[i]>.1).map(i=>V[i]),1e-6);
- let ir=near[0],m=-1e9;const sc=R.map((_,i)=>1.3*cl(V[i]/vm)+.9*cl((el[i]-105)/45)+(side?1.1*cl(fw[i]/.9,-.5):.3*cl(up[i]))-(up[i]<.15?1.5:0));for(const i of near)if(sc[i]>m){m=sc[i];ir=i}
- if(fr!=null)ir=Math.max(1,fr);else for(const i of near)if(i<ir&&sc[i]>m-.12&&(!side||fw[i]>.45)){ir=i;break}
+ const dir=Math.sign(near.reduce((a,i)=>a+sx[i],0))||1,side=near.reduce((a,i)=>a+Math.abs(sx[i]),0)/near.length>.75,fw=s.hx.map(x=>x*dir),nx=med(near.map(i=>sx[i])),nz=med(near.map(i=>s.dz[i])),Sn=Math.max(.3,[...near.map(i=>s.S[i])].sort((a,b)=>b-a)[Math.floor(near.length*.08)]),vm=Math.max(...near.filter(i=>up[i]>.1).map(i=>V[i]),1e-6);
+ let ir=r0,m=-1e9;const sc=R.map((_,i)=>1.3*cl(V[i]/vm)+.9*cl((el[i]-105)/45)+(side?1.1*cl(fw[i]/.9,-.5):.3*cl(up[i])+.7*cl(pFwd(s,i,nx,nz)/.9,-.6))+1.1*cl((s.S[i]/Sn-.55)/.4)-(up[i]<.15?1.5:0)-cl((.5-s.wd[i])/.3)*(1-cl((el[i]-112)/30)));
+ if(fr==null){for(const i of near)if(sc[i]>m){m=sc[i];ir=i}for(const i of near)if(i<ir&&sc[i]>m-.12&&(!side||fw[i]>.45)){ir=i;break}}
  /* 前腳落地：前腳第一次跨到最遠處（之後後腳才開始拖動） */
- const lo=Math.max(0,ir-1),pk=[];for(let i=0;i<=ir;i++)if(R[ir].t-R[i].t<(R[ir].t-R[0].t)*.6||ir<6)pk.push(S[i]);pk.sort((a,b)=>b-a);const Sm=pk[Math.min(pk.length-1,Math.floor(pk.length*.03))]||0;
- let i6=ir;const gp=Math.max(3,Math.ceil(n*.08));for(let i=ir-1;i>=0&&i6-i<=gp;i--)if(S[i]>.62*Sm)i6=i;let il=lo;for(let i=i6;i<=lo;i++)if(S[i]>=.975*Sm){il=i;break}
+ const lo=Math.max(0,ir-1),pk=[];for(let i=Math.min(k0,lo);i<=ir;i++)pk.push(S[i]);pk.sort((a,b)=>b-a);const Sm=pk[Math.min(pk.length-1,Math.floor(pk.length*.03))]||0;
+ let i6=ir;const gp=Math.max(3,Math.ceil(n*.08));for(let i=ir-1;i>=k0&&i6-i<=gp;i--)if(S[i]>.62*Sm)i6=i;let il=lo;for(let i=i6;i<=lo;i++)if(S[i]>=.975*Sm){il=i;break}
+ /* 揮臂（落地到出手）一定比前面的跨步短；比例不合理就在合理範圍內重找落地 */
+ {const D=R[ir].t-R[Math.min(k0,ir)].t,q=(R[ir].t-R[il].t)/Math.max(D,1e-6);if(k0<ir-2&&(q<.03||q>.55&&S[il]<.9*Sm)){let b=-9,j=-1;for(let i=k0+1;i<ir;i++){const u=(R[ir].t-R[i].t)/D;if(u<.06||u>.5)continue;const x=S[i]/Math.max(Sm,.1)-.25*u;if(x>b){b=x;j=i}}if(j>0)il=j}}
  /* 膝蓋最高點，再往回找前腳離地 */
- let ik=0,kh=-1e9;for(let i=0;i<=Math.max(0,i6-1);i++)if(kL[i]>kh+.01){kh=kL[i];ik=i}
- const pre=hL.slice(0,ik+1).sort((x,y)=>x-y),base=pre[Math.floor(pre.length*.15)]??0,rise=hL[ik]-base,th=base+Math.max(.06,.1*rise);let ia=0;for(let i=ik;i>=0;i--)if(hL[i]<th){ia=i;break}
- const stand=(R[ia].q[I.lk][1]-R[ia].q[I.lh][1])/T,leg=Math.max(...R.map(r=>(r.q[I.lk][1]-r.q[I.lh][1])/T)),nolift=ik===0||stand<leg*.72||ia===0&&rise<.12;
+ const rs=i=>kL[i]+.5*hL[i]-.35*cl(s.S[i]-.75,0,2);let ik=Math.min(k0,Math.max(0,i6-1));const dk=R[ir].t-R[ik].t;for(let i=0;i<Math.max(1,i6);i++)if(R[i].t-R[k0].t<dk*.3&&R[k0].t-R[i].t<dk*(kL[k0]+hL[k0]<.6?1.2:.5)&&rs(i)>rs(ik)+.01)ik=i;
+ const from=R[ik].t-dk*1.1;let i0=ik;while(i0>0&&R[i0-1].t>=from)i0--;const zz=hL.map((x,i)=>x+kL[i]),pre=zz.slice(i0,ik+1).sort((x,y)=>x-y),base=pre[Math.floor(pre.length*.2)]??0,rise=zz[ik]-base,th=base+Math.max(.06,.14*rise);let ia=i0;for(let i=ik;i>=i0;i--)if(zz[i]<th&&(i===i0||zz[i-1]<th+.03)){ia=i;break}
+ const vx=(h,k)=>(R[ia].q[k][1]-R[ia].q[h][1])/T,nolift=ik<2||rise<.12||kL[ik]<.05||ia===0&&vx(I.lh,I.lk)<vx(I.dh,I.dk)*.72;
+ if(nolift&&kL[ik]<.05)ia=ik=0;
  /* 收尾：手和身體都慢下來 */
+ /* 順序固定：抬腳 → 膝蓋最高 → 前腳落地 → 出手 → 結束，每一步只有一次，後一步一定在前一步之後 */
+ if(ir>n-2)ir=Math.max(1,n-2);if(il>=ir)il=Math.max(0,ir-1);if(ik>=il)ik=Math.max(0,il-1);if(ia>ik)ia=ik;if(!nolift&&ia===ik&&ik>0)ia=ik-1;
  let ie=n-1;const tr=R[ir].t,gap=Math.max(.12,(tr-R[il].t)*1.4),bd=R.map((r,i)=>i<n-1?[I.w,I.e,I.da,I.la].reduce((a,j)=>a+H(R[i+1].q[j][0]-r.q[j][0]-R[i+1].h[0]+r.h[0],R[i+1].q[j][1]-r.q[j][1]-R[i+1].h[1]+r.h[1]),0)/dt(i)/T:0),bp=Math.max(...bd.slice(Math.max(0,ir-3),ir+3));
- for(let i=ir+1;i<n-3;i++)if(R[i].t-tr>gap&&bd[i]<.16*bp&&bd[i+1]<.16*bp&&bd[i+2]<.16*bp){ie=i;break}
- return{ia,ik,il,ir,ie,nolift,side,q:vm*(.6+Math.min(1.2,Sm)*.3+Math.max(0,Math.min(1,kh+1))*.4)}}
-/* 左投還是右投：兩隻手各找一次出手，看哪一隻的姿勢真的像出手；姿勢分不出來才比速度 */
-function whichHand(R,T){const q=[true,false].map(L=>{const e=events(R,L,T,null);return[relPose(R[e.ir],L,T).x,e.q]});return q[0][0]-q[1][0]+3*(q[0][1]-q[1][1])/Math.max(q[0][1],q[1][1])>0}
-/* 有多像真的投球：出手姿勢，加上出手前有沒有跨步 */
-function sure(R,L,T){const e=events(R,L,T,null);return relPose(R[e.ir],L,T).x-(R[e.ir].t-R[0].t<.08?1.5:0)}
-/* 快速掃描：每一格、左右手都算「像不像出手」。同一段畫面裡，投球的手一定比另一隻手快得多，而且發生在抬腿、跨步之後 */
-function scan(G,no){let best=-1e9,ib=-1,left=0;const ids=[...new Set(G.map(r=>r.g||0))];for(const g of ids){const P=G.filter(r=>(r.g||0)===g);if(P.length<4)continue;const Tm=med(P.map(x=>x.T)),sp=[1,0].map(L=>{const j=L?15:16,k=L?11:12;return P.map((r,i)=>{const f=(a,b)=>!a||!b||b.t-a.t>.5?0:Math.hypot(b.q[j][0]-b.q[k][0]-a.q[j][0]+a.q[k][0],b.q[j][1]-b.q[k][1]-a.q[j][1]+a.q[k][1])/Math.max(.01,b.t-a.t)/Tm;return Math.max(f(P[i-1],r),f(r,P[i+1]))})}),top=Math.max(...sp[0],...sp[1],1e-6);
- P.forEach((r,i)=>{if(!i||no&&r.t>=no[0]&&r.t<=no[1])return;for(const L of[1,0]){const a=relPose(r,L,Tm),w=L?15:16,kn=L?26:25,hp=L?24:23,B=P.slice(0,i),v=sp[L?0:1][i],o=Math.max(...sp[L?1:0].slice(Math.max(0,i-1),i+2)),dir=Math.sign(r.q[L?28:27][0]-r.q[L?27:28][0])||1,bk=Math.min(...B.map(z=>(z.q[w][0]-(z.q[7][0]+z.q[8][0])/2)*dir/Tm)),kh=Math.max(...B.map(z=>(z.q[hp][1]-z.q[kn][1])/Tm));
-  const x=a.x+(bk<-.35?.7*a.S:0)+(1-a.S)*.5+Math.max(0,Math.min(1,kh+.6))*.9+Math.min(1,v/6)*.6+v/top*1.2+Math.max(-1,Math.min(1,(v-o)/top*1.6))*.8;if(x>best){best=x;ib=G.indexOf(r);left=!!L}}})}return{i:ib,left}}
+ for(let i=ir+1;i<n-3;i++)if(R[i].t-tr>gap&&(bd[i]<.16*bp&&bd[i+1]<.16*bp&&bd[i+2]<.16*bp||R[i].t-tr>dk*1.3)){ie=i;break}
+ return{ia,ik,il,ir,ie,nolift,side,q:F.x}}
+/* 左投還是右投：兩隻手各配一次整串動作，看哪一邊比較完整 */
+function whichHand(R,T){return pFit(R,true,T).x>pFit(R,false,T).x}
+/* 有多像真的投球 */
+function sure(R,L,T){return pFit(R,L,T).x-3.3}
+/* 快速掃描：每一段畫面、左右手都找一次最完整的投球 */
+function scan(G,no){let b={x:-9,i:-1,left:0,k:0};for(const g of new Set(G.map(r=>r.g||0))){const P=G.filter(r=>(r.g||0)===g);if(P.length<4)continue;const T=med(P.map(x=>x.T));for(const L of[true,false]){const f=pFit(P,L,T,no);if(f.r>0&&f.x>b.x)b={x:f.x,i:G.indexOf(P[f.r]),k:G.indexOf(P[Math.max(0,f.k)]),left:L}}}return b}
+/* 投球段的範圍 */
+function pSpan(G,D,m,sc){const P=G.filter(r=>r.g===G[sc.i].g),tp=G[sc.i].t,tk=G[sc.k].t,st=D/m,d=Math.max(tp-tk,st*2);return[Math.max(P[0].t,tk-Math.max(d*1.15,st*1.5)),Math.min(P[P.length-1].t+st*.5,tp+Math.max(d*.9,st*2,.4),D-.02)]}
 /* 換成網站的 16 個關節 */
 function toKey(r,hand,TW){const[a,b]=hand==='L'?[0,1]:[1,0],q=r.q,P=i=>PAIR[i],z0=r.h[3],k=1/(TW||.5),d=(p,c)=>[p[0],p[1],c??p[2],(p[3]-z0)*k],ms=mix(q[11],q[12],.5),hd=mix(q[7],q[8],.5),nk=mix(ms,hd,.12),vs=Math.min(q[11][2],q[12][2]);
  return{t:r.t,p:[d(hd,Math.max(q[7][2],q[8][2])),d(nk,vs),d(q[P(0)[a]]),d(q[P(1)[a]]),d(q[P(2)[a]]),d(q[P(0)[b]]),d(q[P(1)[b]]),d(q[P(2)[b]]),d(q[P(3)[a]]),d(q[P(4)[a]]),d(q[P(5)[a]]),d(q[P(3)[b]]),d(q[P(4)[b]]),d(q[P(5)[b]]),d(q[P(7)[a]]),d(q[P(7)[b]])]}}
@@ -290,7 +310,7 @@ async function detect(s,au){
  if(!au){if(!(s.mk[0]<s.mk[1]&&s.mk[1]<s.mk[2])){say(s,'時間順序要是：抬腳、出手、結束。');return}if(s.raw&&s.rawBox===JSON.stringify(s.box)&&s.raw[0].t<=s.mk[0]+.1&&s.raw[s.raw.length-1].t>=s.mk[2]-.1){pause();s.fx={a:s.mk[0],r:s.mk[1],b:s.mk[2]};settle(s);all();focus(s);await seekAll(0);say(s,'已照新的時間重新計算。');return}}
  pause();s.busy=1;s.half=0;lock(s);all();let dead=0;s.ctl={abort:()=>dead=1};$('stop'+s.id).hidden=false;const stop=()=>{if(dead)throw{code:'cancelled'}},done=async o=>{const R=o.R;s.hand=o.hand;s.view=o.view;$('hd'+s.id).value=o.hand;$('vw'+s.id).value=o.view;
   s.raw=R;s.rawBox=JSON.stringify(s.box);s.ai='';s.fx=au?null:{a:s.mk[0],r:s.mk[1],b:s.mk[2]};settle(s);s.busy=0;prog(s);all();focus(s);await seekAll(0);
-  const low=R.reduce((q,r)=>q+[13,14,15,16,25,26,27,28].filter(j=>r.q[j][2]<.4).length,0)/R.length/8;say(s,o.cf<1.7?`這次沒有把握，逐格偵測 ${R.length} 格。時間點可能不對，請按下面的「時間點判錯了？」改正。`:`${au?`自動判斷：${s.hand==='R'?'右投':'左投'}、${s.view==='side'?'側面拍':'正面或背面拍'}。`:''}逐格偵測 ${R.length} 格。${low>.25?'有些關節被身體擋住，位置是推估的。':''}`)};
+  const low=R.reduce((q,r)=>q+[13,14,15,16,25,26,27,28].filter(j=>r.q[j][2]<.4).length,0)/R.length/8;say(s,o.cf<.9?`這次沒有把握，逐格偵測 ${R.length} 格。時間點可能不對，請按下面的「時間點判錯了？」改正。`:`${au?`自動判斷：${s.hand==='R'?'右投':'左投'}、${s.view==='side'?'側面拍':'正面或背面拍'}。`:''}逐格偵測 ${R.length} 格。${low>.25?'有些關節被身體擋住，位置是推估的。':''}`)};
  try{
   say(s,'載入動作偵測模型…',3);let P=await pose((f,g,z)=>say(s,`載入模型 ${(g/1e6).toFixed(0)} / ${(z/1e6).toFixed(0)} MB`,3+f*17));stop();
   const bx=s.box||[0,0,1,1],look=async t=>{const m=await shoot(v,t);stop();const c=grab(v,bx,1100),o=await P.look(c);return o?rawKey(o,bx,W,H,m):{t:m,none:1}};
@@ -300,11 +320,7 @@ async function detect(s,au){
    P.reset();const m=Math.min(72,Math.max(20,Math.ceil(D*8))),C=[];let t0=0;for(let i=0;i<m;i++){say(s,`1／2　找出投球的時間 ${i+1} / ${m}`,20+i/m*25);if(i===2)t0=performance.now();P.reset();C.push(await look((D-.02)*i/(m-1)));
     if(i===5&&!poseLite&&!s.t1&&(performance.now()-t0)/4>2500){/* 裝置太慢就改用較小的模型 */poseLite=1;poseP=null;P=await pose();stop();P.reset()}}
    const G=C.filter(r=>!r.none);if(G.length<6)throw{code:'nobody'};G.forEach(r=>r.alt=[r.q.map(p=>[...p])]);weave(G,med(G.map(r=>r.T)));let seg=0;G.forEach((r,i)=>{if(i){const q=G[i-1];if(dist(r.h,q.h)>1.6*q.T||r.T>q.T*1.7||r.T<q.T/1.7||r.t-q.t>D/m*3.5)seg++}r.g=seg});
-   const sc=scan(G,s.t1?.win),ib=sc.i;if(ib<0)throw{code:'nopitch'};s.hand=sc.left?'L':'R';$('hd'+s.id).value=s.hand;const S1=G.filter(r=>r.g===G[ib].g),tp=G[ib].t,T=med(S1.map(r=>r.T));
-   /* 往前找到抬腿最高點，再往前到腳還沒抬 */
-   let tk=S1[0].t,kh=-9;for(const r of S1)if(r.t<tp&&Math.abs(r.q[27][0]-r.q[28][0])<.85*T){const h=(r.h[1]-Math.min(r.q[25][1],r.q[26][1]))/T;if(h>kh){kh=h;tk=r.t}}
-   const back=Math.max(tp-tk,D/m*2);lo=Math.max(S1[0].t,tk-back*1.1);for(const r of[...S1].reverse())if(r.t<tk&&(r.h[1]-Math.min(r.q[25][1],r.q[26][1]))/T<-.72){lo=Math.max(S1[0].t,r.t-back*.35);break}
-   hi=Math.min(S1[S1.length-1].t+D/m*.5,tp+Math.max(back*1.5,.7),D-.02);s.tp=tp;s.gs=S1}
+   const sc=scan(G,s.t1?.win),ib=sc.i;if(ib<0)throw{code:'nopitch'};s.hand=sc.left?'L':'R';$('hd'+s.id).value=s.hand;const S1=G.filter(r=>r.g===G[ib].g),tp=G[ib].t;[lo,hi]=pSpan(G,D,m,sc);s.tp=tp;s.gs=S1}
   else{lo=Math.max(0,s.mk[0]-.05);hi=Math.min(D-.02,s.mk[2]+.05);s.tp=s.mk[1];s.gs=s.gs||[]}
   /* 2. 投球段逐格偵測：把人放大再看；揮臂前後最密，而且用三種看法互相核對 */
   const G=s.gs||[],n=Math.min(96,Math.max(24,Math.ceil((hi-lo)*30))),near=(L,t)=>{let b=null;for(const x of L)if(!b||Math.abs(x.t-t)<Math.abs(b.t-t))b=x;return b},R=[];
@@ -320,7 +336,7 @@ async function detect(s,au){
   if(au){/* 轉場或剛追到人的頭幾格，骨架會整個跳掉，不要當成投球的開頭 */let k=0;const J=[0,11,12,23,24,25,26,27,28];for(let i=1;i<R.length*.35&&R.length-i>8;i++){const p=R[i-1],r=R[i];if(J.reduce((a,j)=>a+dist(p.q[j],r.q[j]),0)/9/T>Math.max(.5,6*(r.t-p.t)))k=i}R.splice(0,k)}
   const cf=au?sure(R,s.hand==='L',T):9;
   /* 找到的那一段不像投球：換比較準的模型，或改看影片的其他時間，再找一次，留下比較像的 */
-  if(cf<1.7&&!s.t1){s.t1={R,cf,hand:s.hand,view:s.view,win:poseLite?null:[lo,hi]};if(poseLite){poseLite=0;poseP=null}s.busy=0;say(s,'這一段不太像投球，再找一次…',20);return detect(s,1)}
+  if(cf<.9&&!s.t1){s.t1={R,cf,hand:s.hand,view:s.view,win:poseLite?null:[lo,hi]};if(poseLite){poseLite=0;poseP=null}s.busy=0;say(s,'這一段不太像投球，再找一次…',20);return detect(s,1)}
   const o=s.t1&&s.t1.cf>=cf?s.t1:{R,cf,hand:s.hand,view:s.view};s.t1=null;await done(o)
  }catch(e){const c=e?.code;prog(s);if(s.t1&&c!=='cancelled'){const o=s.t1;s.t1=null;await done(o);s.ctl=null;$('stop'+s.id).hidden=true;lock(s);all();return}s.t1=null;$('stop'+s.id).hidden=true;s.ctl=null;s.busy=0;
   if(c==='model'&&smp&&s.has){say(s,'偵測模型無法在這台裝置執行，改請 Claude 標記。');await wait(900);return run(s,0,au)}
@@ -429,7 +445,8 @@ function timing(){for(const s of[S.A,S.B]){$('dt'+s.id).hidden=!s.f;if(!s.f)cont
  $('dn'+s.id).textContent=(s.spd?'':w)+(a==null?'影片沒有拍到前腳離地的瞬間，所以算不出出手時間。':n?(n>1?`已照慢 ${n} 倍換算。`:''):'這不是真實秒數，選了實際倍率才會換算。')}}
 function summary(){timing();let t='放入兩支影片並完成分析後，這裡會列出最明顯的差別。';if(S.A.f&&S.B.f){const d=M.map(([n,,u,f])=>{const a=f(S.A),b=f(S.B);return{n,u,a,b,z:Math.abs(a-b)/(u==='倍'?.3:10)}}).filter(x=>x.z>=1).sort((x,y)=>y.z-x.z).slice(0,4);t=d.length?'差別最大的項目：\n'+d.map(x=>`${x.n}：${x.a>x.b?'A':'B'} 比較大（A ${fm(x.a,x.u)}，B ${fm(x.b,x.u)}）`).join('\n')+'\n差距在 10° 以內的項目沒有列出，因為可能只是標記誤差。':'各項角度差都在 10° 以內，可能只是標記誤差，看不出明顯差別。'}
  $('sum').textContent=t;$('ask').hidden=!(smp&&S.A.f&&S.B.f&&!S.A.demo&&!S.B.demo);$('askm').textContent=''}
-const phase=(s,t)=>{const a=s.an;return Math.abs(t)<.012?'出手':t<a[1]-.01?(t<(s.tk0??a[0]+(a[1]-a[0])*.5)?'抬腿':'跨步'):Math.abs(t-a[1])<.02?'前腳落地':t<0?'揮臂':'收尾'};
+/* 六個步驟照固定順序，時間往前走就只會往下一步，不會跳步或倒退 */
+const STEP=['抬腿','跨步','前腳落地','揮臂','出手','收尾'],stepAt=(s,t)=>{const a=s.an,w=Math.min(.02,-a[1]/3);return t>w*.6?5:t>=-w*.6?4:t>a[1]+w?3:t>=a[1]-w?2:t<(s.tk0??a[0]+(a[1]-a[0])*.5)?0:1},phase=(s,t)=>STEP[stepAt(s,t)];
 /* ---- 講評 ----
    參考值：The Clinician's Guide to Baseball Pitching Biomechanics（Sports Health）與 A Clinician's Guide to Analysis of the Pitching Motion，以成人投手為主 */
 const TONE=['符合參考','可以留意','補充'];
@@ -462,8 +479,8 @@ async function one(s,i){const c=s.cs[i],m=lead();if(!c||!m)return;pause();const 
 function notes(){for(const s of SS)s.cs=rd(s)&&s.f?comment(s):[];const A=SS.filter(s=>s.cs.length);$('tk').hidden=!A.length;
  $('cl2').innerHTML=!A.length?'':`<div class="${A.length>1?'pair2':''}">${A.map(s=>`<div><h3>${A.length>1?s.id+' 的講評':'講評'}</h3>${s.cs.map((c,i)=>`<button class="it" data-s="${s.id}" data-i="${i}"><span class="t${c.k}">${TONE[c.k]}</span><b>${c.title}</b><br>${c.text}</button>`).join('')}${s.cs.skip?`<p>有 ${s.cs.skip} 項因為手腳朝向鏡頭或被擋住，量不準，所以不評論。</p>`:''}</div>`).join('')}</div><p>點任一則會跳到那個畫面。參考值以成人投手為主，出自<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9950989">投球生物力學臨床指南</a>與<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6542879/">投球動作分析指南</a>。單一鏡頭量的角度會有誤差，超出範圍不等於動作錯誤，也不能判斷會不會受傷。</p>`}
 /* 跟著時間更新的部分 */
-function ui(full){const m=lead();if(!m){$('ph').textContent='';$('cl').textContent='';$('lv').innerHTML='';$('dirs').innerHTML='';chart();scene();return}
- const a=m.an[0],b=m.an[3],t=m.now;if(document.activeElement!==$('fr')||playing)$('fr').value=1000*(t-a)/(b-a);$('ph').textContent=phase(m,t);$('cl').textContent=Math.abs(t)<.012?'出手瞬間':`出手${t>0?'後':'前'} ${Math.abs(t).toFixed(2)} 秒`;
+function ui(full){const m=lead();if(!m){$('ph').textContent='';$('cl').textContent='';$('st').innerHTML='';$('st').dataset.k='';$('lv').innerHTML='';$('dirs').innerHTML='';chart();scene();return}
+ const a=m.an[0],b=m.an[3],t=m.now;if(document.activeElement!==$('fr')||playing)$('fr').value=1000*(t-a)/(b-a);$('ph').textContent=phase(m,t);const sp=stepAt(m,t),no=m.nolift&&(m.tk0??0)<=a+.01;if($('st').dataset.k!==sp+'|'+no){$('st').dataset.k=sp+'|'+no;$('st').innerHTML=STEP.map((n,i)=>`<li${i===sp?' aria-current="step"':i<sp?' class="dn"':''}${!i&&no?' class="na"':''}>${n}</li>`).join('')}$('cl').textContent=Math.abs(t)<.012?'出手瞬間':`出手${t>0?'後':'前'} ${Math.abs(t).toFixed(2)} 秒`;
  const P=SS.map(s=>s.f&&!s.busy?at(s,s.now):null),two=P[0]&&P[1];
  $('lv').innerHTML=!P[0]&&!P[1]?'':`<tr><th>這一刻</th>${P[0]?'<th class="oa">A</th>':''}${P[1]?'<th class="ob">B</th>':''}${two?'<th>差</th>':''}</tr>`+Object.values(K).map(([n,f])=>{const v=SS.map((s,i)=>P[i]?Math.round(f(s,P[i])):null);return`<tr><td>${n}</td>${v.map((x,i)=>x==null?'':`<td class="${i?'ob':'oa'}">${x}°</td>`).join('')}${two?`<td><b>${Math.abs(v[0]-v[1])}°</b></td>`:''}</tr>`}).join('');
  $('dirs').innerHTML=[4,3,2,0,-1,13].map(j=>`<tr><th>${j<0?'骨盆':JN[j]}</th>${SS.map((s,i)=>{if(!P[i])return'<td>—</td>';const e=Math.min(N-1,s.u+1),n=at(s,tOf(s,e)),c=camAt(s,s.u),d=camAt(s,e),p=j<0?hip(P[i]):P[i][j],q=j<0?hip(n):n[j],x=(q[0]+d[0]-p[0]-c[0])/s.T,y=(q[1]+d[1]-p[1]-c[1])/s.T,w=words(x,y,s);return`<td>${w==='幾乎不動'?'':`<svg class="${i?'cb':'ca'}" viewBox="-12 -12 24 24" style="transform:rotate(${Math.atan2(y,x)*180/Math.PI}deg)"><path d="M-10 0H8M1-7 9 0 1 7" fill="none" stroke="currentColor" stroke-width="3.4"/></svg>`}${w}</td>`}).join('')}</tr>`).join('');
@@ -541,20 +558,25 @@ $('ask').onclick=async()=>{const b=$('ask');b.disabled=true;$('askm').textConten
 /* ---- 開始 ---- */
 /* 預設影片存在這個瀏覽器裡（IndexedDB），不會上傳 */
 const store=(mode,fn)=>new Promise((r,j)=>{const q=indexedDB.open('pitch-default',1);q.onupgradeneeded=()=>q.result.createObjectStore('v');q.onerror=()=>j(q.error);q.onsuccess=()=>{const d=q.result,t=d.transaction('v',mode),x=fn(t.objectStore('v'));t.oncomplete=()=>{d.close();r(x.result)};t.onerror=t.onabort=()=>{d.close();j(t.error)}}});
-const KEEP=['name','hand','view','r0','mk','f','tk','tl','tk0','fx','raw','rawBox','box','lift','nolift','spd','ai','real','keys'];
-async function setDef(s){const o={};for(const k of KEEP)o[k]=s[k];if(o.raw)o.raw=o.raw.map(x=>({...x,alt:undefined}));const b=$('sd'+s.id);b.disabled=true;try{o.type=s.file.type||'video/mp4';o.data=await s.file.arrayBuffer();await store('readwrite',t=>t.put(o,'a'));for(const x of SS)x.isDef=0;s.isDef=1;all();say(s,'已設為預設影片。之後用這個瀏覽器打開網站，會直接顯示這支影片和分析結果。')}catch(e){say(s,'存不進去，可能是影片太大或瀏覽器不允許儲存。請剪短一點再試。')}b.disabled=false}
+const KEEP=['name','hand','view','r0','mk','f','tk','tl','tk0','fx','raw','rawBox','box','lift','nolift','spd','ai','real','keys','dv'],DV=2;
+async function setDef(s){const o={};for(const k of KEEP)o[k]=s[k];o.dv=DV;if(o.raw)o.raw=o.raw.map(x=>({...x,alt:undefined}));const b=$('sd'+s.id);b.disabled=true;try{o.type=s.file.type||'video/mp4';o.data=await s.file.arrayBuffer();await store('readwrite',t=>t.put(o,'a'));for(const x of SS)x.isDef=0;s.isDef=1;all();say(s,'已設為預設影片。之後用這個瀏覽器打開網站，會直接顯示這支影片和分析結果。')}catch(e){say(s,'存不進去，可能是影片太大或瀏覽器不允許儲存。請剪短一點再試。')}b.disabled=false}
 async function start(){let o=null;try{o=await store('readonly',t=>t.get('a'))}catch(e){}if(!o?.f||!o.data)return;const s=S.A,tk=s.tok={};s.busy=1;s.name=o.name;all();$('hiA').textContent='正在載入預設影片…';
- try{const f=new Blob([o.data],{type:o.type});s.url=URL.createObjectURL(f);await open(s,s.url);if(s.tok!==tk)return;Object.assign(s,Object.fromEntries(KEEP.map(k=>[k,o[k]])),{file:f,isDef:1,busy:0,has:1,cams:null,setup:0,demo:0});$('hdA').value=s.hand;$('vwA').value=s.view;$('spA').value=String(s.spd||0);$('lead').textContent='A 是你設定的預設影片。加入第二支影片，就能和它比較。';all();focus(s);await seekAll(0)}
+ try{const f=new Blob([o.data],{type:o.type});s.url=URL.createObjectURL(f);await open(s,s.url);if(s.tok!==tk)return;Object.assign(s,Object.fromEntries(KEEP.map(k=>[k,o[k]])),{file:f,isDef:1,busy:0,has:1,cams:null,setup:0,demo:0});/* 判定方法更新過，就用存好的骨架重新判定 */if(s.raw?.length>7&&!s.fx&&o.dv!==DV)try{const T=med(s.raw.map(r=>r.T));if(sure(s.raw,whichHand(s.raw,T),T)>.9){s.hand=whichHand(s.raw,T)?'L':'R';settle(s)}}catch(e){}$('hdA').value=s.hand;$('vwA').value=s.view;$('spA').value=String(s.spd||0);$('lead').textContent='A 是你設定的預設影片。加入第二支影片，就能和它比較。';all();focus(s);await seekAll(0)}
  catch(e){if(s.tok!==tk)return;s.busy=0;clear(s);s.name='還沒有影片';all();say(s,'預設影片讀不出來，請重新選影片。')}}
-S.A.name=S.B.name='還沒有影片';all();start();const ro=new ResizeObserver(()=>{chart();scene();SS.forEach(draw)});ro.observe($('ch'));ro.observe($('stA'));ro.observe($('stB'));
+window.pitchInUse=()=>SS.some(s=>s.busy||s.has&&!s.isDef);S.A.name=S.B.name='還沒有影片';all();start();const ro=new ResizeObserver(()=>{chart();scene();SS.forEach(draw)});ro.observe($('ch'));ro.observe($('stA'));ro.observe($('stB'));
 (async()=>{try{smp=await window.claude?.use('sample')||null}catch(e){}smpOK(smp);summary()})();
 }
 </script><script>
 /* 離線：把所有檔案存進裝置，之後由 sw.js 從裝置讀取 */
-{const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "heavy-1.bin", "heavy-2.bin", "pose.js", "pose_landmark_full.tflite", "pose_solution_packed_assets.data", "pose_solution_packed_assets_loader.js", "pose_solution_simd_wasm_bin.js", "pose_solution_simd_wasm_bin.wasm", "pose_web.binarypb"],C='pitch-v2',ns=document.getElementById('ns'),b=document.getElementById('ins');let ask=null;
+{const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "heavy-1.bin", "heavy-2.bin", "pose.js", "pose_landmark_full.tflite", "pose_solution_packed_assets.data", "pose_solution_packed_assets_loader.js", "pose_solution_simd_wasm_bin.js", "pose_solution_simd_wasm_bin.wasm", "pose_web.binarypb"],C='pitch-v2',VER='20261225-1',ns=document.getElementById('ns'),up=document.getElementById('upd'),b=document.getElementById('ins');let ask=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;b.hidden=false});b.onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;b.hidden=true};addEventListener('appinstalled',()=>b.hidden=true);
+/* 自動更新：有網路時看看有沒有新版，先存好再換上；正在用影片時不打斷，改顯示按鈕 */
+let last=0,tried='',fresh=0;try{tried=sessionStorage.getItem('pv')||'';fresh=tried===VER;sessionStorage.removeItem('pv')}catch(e){}const go=v=>{try{sessionStorage.setItem('pv',v)}catch(e){}location.reload()},check=async()=>{if(!navigator.onLine||Date.now()-last<60000)return;last=Date.now();try{const q=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!q.ok)return;const v=(await q.text()).trim();if(!v||v===VER)return;
+ const r=await fetch('index.html?v='+encodeURIComponent(v),{cache:'no-store'}),t=await r.clone().text();if(!r.ok||!t.includes("VER='"+v+"'"))return;const c=await caches.open(C),h={headers:{'content-type':'text/html; charset=utf-8'}};await c.put(new URL('./',location).href,new Response(t,h));await c.put(new URL('index.html',location).href,new Response(t,h));
+ if(tried===v||window.pitchInUse?.()){up.hidden=false;up.onclick=()=>go(v)}else go(v)}catch(e){}};
+setTimeout(check,1500);setInterval(check,18e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 (async()=>{if(!('serviceWorker'in navigator)||!('caches'in window)){ns.textContent='這個瀏覽器不支援離線使用。';return}
  try{await navigator.serviceWorker.register('sw.js');navigator.storage?.persist?.().catch(()=>{});const c=await caches.open(C),miss=[];for(const f of FILES)if(!await c.match(new URL(f,location).href))miss.push(f);
   for(const[i,f]of miss.entries()){ns.textContent=`正在準備離線使用 ${i+1} / ${miss.length}，請保持連網`;const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw 0;await c.put(new URL(f,location).href,r)}
-  ns.textContent='可以離線使用'}catch(e){ns.textContent=navigator.onLine?'離線檔案沒有下載完整，請重新整理再試。':'目前沒有網路，而且離線檔案還沒下載完整。'}})()}
+  ns.textContent=(fresh?'已更新到最新版，':'')+'可以離線使用（版本 '+VER+'）'}catch(e){ns.textContent=navigator.onLine?'離線檔案沒有下載完整，請重新整理再試。':'目前沒有網路，而且離線檔案還沒下載完整。'}})()}
 </script></body></html>
