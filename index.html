@@ -68,6 +68,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#ff8a4c}
 @media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style>
+.solo{margin:8px 0 12px}.solo .row{gap:6px}.sx button{padding:6px 10px}.solo input[type=range]{width:100%;margin:8px 0}.solo b{font-size:16px;align-self:center}.qc{margin:8px 0 0}.qc .row{display:flex;margin-top:6px}.sx button{display:flex;flex-direction:column;align-items:center;line-height:1.25}.sx small{font-size:13px;opacity:.85}#pl .sx button[aria-pressed=true]{background:#ffab4a;color:#1a1208;border-color:#ffab4a}#pl.full .solo{display:none}
 #sc{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}#sc li{min-width:0}#sc h3{margin:0 0 6px;font-size:17px}.sp{display:flex;gap:6px}.sp button{flex:1 1 0;min-width:0;padding:0;border:0;background:none;position:relative;display:block}.sp canvas{width:100%;aspect-ratio:1;display:block;border-radius:6px}.sp b{position:absolute;left:8px;top:6px;background:var(--bg);padding:0 7px;border-radius:4px}.sp p{margin:0;flex:1 1 0}
 #sc table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}#sc th{text-align:start;font-weight:400;color:var(--soft)}#sc td{text-align:end;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}#sc tr{border-bottom:1px solid var(--line)}#sc th,#sc td{padding:3px 0}#sc td{padding-inline-start:6px}
 @media(max-width:820px){#sc{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}}@media(max-width:340px){#sc{grid-template-columns:minmax(0,1fr)}}
@@ -112,6 +113,7 @@ const torso=s=>s.T||1,face=s=>s.fc||1;
 /* ---- 影片欄位 ---- */
 $('slots').innerHTML=['A','B'].map(k=>`<div class="slot" id="s${k}"><header><b>${k}</b><span class="nm" id="nm${k}"></span><button id="big${k}" hidden>放大</button><label class="pick">選影片<input type="file" id="file${k}" accept="video/*" multiple></label></header>
 <div class="stage" id="st${k}"><video id="v${k}" muted playsinline webkit-playsinline preload="auto"></video><canvas id="cv${k}"></canvas><div class="hint" id="hi${k}"></div><div class="cap" id="cap${k}" hidden></div><div class="pb" id="pb${k}" hidden><span></span><i></i></div></div>
+<div class="solo" id="so${k}" hidden><div class="row"><button class="go" id="pw${k}">播放整支 ${k}</button><b id="wl${k}" role="status"></b></div><input type="range" id="wt${k}" min="0" max="1000" value="0" aria-label="${k} 整支影片時間"><div class="row sx" id="sx${k}" aria-label="${k} 的動作"></div><p class="qc" id="qc${k}"></p></div>
 <p class="msg" id="msg${k}" role="status"></p><div class="row ex"><button id="stop${k}" hidden>停止分析</button><button class="go" id="rt${k}" hidden>再試一次分析</button><button id="re${k}" hidden>手動調整</button><button id="sd${k}" hidden>設為預設影片</button><button id="ud${k}" hidden>取消預設影片</button></div>
 <div class="setup" id="set${k}" hidden><input type="range" id="tm${k}" min="0" max="1000" value="0" aria-label="${k} 影片時間">
 <div class="row"><button id="bk${k}" aria-label="退一格">−1 格</button><button id="fw${k}" aria-label="進一格">＋1 格</button><button id="m0${k}"></button><button id="m1${k}"></button><button id="m2${k}"></button></div>
@@ -129,7 +131,7 @@ const grab=(v,b,max)=>{const W=v.videoWidth,H=v.videoHeight,[x,y,w,h]=b||[0,0,1,
 /* 影片元件要放在頁面裡，手機才會真的載入畫面 */
 async function open(s,src){const v=s.v;v.pause();await new Promise((r,j)=>{const c=()=>{v.onloadedmetadata=v.onloadeddata=v.oncanplay=v.onerror=null;clearTimeout(t)},ok=()=>{if(v.readyState>1&&v.videoWidth){c();r()}},t=setTimeout(()=>{c();v.videoWidth?r():j({code:9})},20000);
   v.onloadeddata=v.oncanplay=ok;v.onloadedmetadata=()=>{v.play().then(()=>v.pause()).catch(()=>{}).then(ok)};v.onerror=()=>{c();j(v.error||{code:9})};v.src=src;v.load()});v.pause();if(!v.videoWidth||!isFinite(v.duration))throw{code:9}}
-function clear(s){pause();s.demo=0;s.file=null;s.isDef=0;s.f=s.tk=s.s3=s.cams=null;s.setup=0;s.box=null;s.lift=null;s.nolift=0;s.spd=0;s.ai='';s.fail=0;s.cache={};s.raw=null;s.far=s.th=s.more=s.fill=null;s.gs=null;s.real=0;s.an=null;s.mk=null;s.fx=null;s.tl=s.tk0=null;s.z=1;s.cx=s.cy=.5;s.has=0;s.r0=0;$('sp'+s.id).value='0';undo=[]}
+function clear(s){pause();s.demo=0;s.file=null;s.isDef=0;s.f=s.tk=s.s3=s.cams=null;s.setup=0;s.box=null;s.lift=null;s.nolift=0;s.spd=0;s.ai='';s.fail=0;s.cache={};s.raw=null;s.far=s.th=s.more=s.fill=s.pc=s.sb=s.pic=s.mt=null;s.fg=0;s.gs=null;s.real=0;s.an=null;s.mk=null;s.fx=null;s.tl=s.tk0=null;s.z=1;s.cx=s.cy=.5;s.has=0;s.r0=0;$('sp'+s.id).value='0';undo=[]}
 async function load(s,file){
  if(!file)return;if(s.busy&&!s.demo&&!(s.name&&!s.ctl&&!s.file)){say(s,'請先按「停止分析」，再換影片。');return}
  const tok=s.tok={};clear(s);$('lead').textContent='選好影片就會自動分析，把骨架貼在人身上。兩支影片用同一個角度拍，比較才準。';
@@ -145,7 +147,7 @@ async function guess(s){const v=s.v;let best=0,bt=v.duration*.6,last=null;const 
 /* 縮圖總表：每張 12 格，左上角是編號 */
 async function sheets(s,T,box){const out=[];for(let o=0;o<T.length;o+=12){let c,g,w,h;for(let i=0;i<12&&o+i<T.length;i++){await seek(s.v,T[o+i]);const f=grab(s.v,box,360);if(!c){w=f.width;h=f.height;c=document.createElement('canvas');c.width=w*4;c.height=h*Math.ceil(Math.min(12,T.length-o)/4);g=c.getContext('2d')}
   const x=i%4*w,y=(i>>2)*h;g.drawImage(f,x,y);g.fillStyle='#000';g.fillRect(x,y,46,30);g.fillStyle='#fff';g.font='bold 22px sans-serif';g.fillText(o+i,x+6,y+23);g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(x,y,w,h)}out.push(await jpg(c))}return out}
-async function goV(s,t){s.want=Math.max(0,Math.min(t,s.v.duration||0));if(s.sk)return;s.sk=1;while(s.want!=null){const w=s.want;s.want=null;await seek(s.v,w);show(s,s.v.currentTime)}s.sk=0}
+async function goV(s,t){s.want=Math.max(0,Math.min(t,s.v.duration||0));if(s.sk)return;s.sk=1;while(s.want!=null){const w=s.want;s.want=null;await shoot(s.v,w,90);show(s,s.v.currentTime)}s.sk=0;soloUI(s)}
 const go=(s,t)=>goV(s,t+s.r0);
 function lock(s){for(const x of['tm','bk','fw','m0','m1','m2','hd','vw','go','man','cx'])$(x+s.id).disabled=!!s.busy}
 const marks=s=>['抬腳','出手','結束'].forEach((n,i)=>$('m'+i+s.id).textContent=n+' '+s.mk[i].toFixed(2)+' 秒');
@@ -164,13 +166,28 @@ function rekey(s){for(const x of s.f)x.p=at(s,x.t);const T=s.f.map(f=>dist(f.p[1
 const fromBox=(q,b,c,v)=>[(q[0]/c.width*b[2]+b[0])*v.videoWidth,(q[1]/c.height*b[3]+b[1])*v.videoHeight],toBox=(q,b,c,v)=>[(q[0]/v.videoWidth-b[0])/b[2]*c.width,(q[1]/v.videoHeight-b[1])/b[3]*c.height];
 const RULE=h=>`Work out left and right from the anatomy, not the screen side. "throwing" = the ${h==='R'?'right':'left'} arm. "drive" = the ${h==='R'?'right':'left'} leg, which pushes off the rubber. "glove" and "lead" = the other side. Keep identities consistent between frames. Joints: ${JE.join(', ')}. "neck" is the base of the neck midway between the shoulders; shoulders are the centre of the shoulder joint, not the sleeve edge; wrists are where hand meets forearm, not the ball or glove; elbows and knees are at the bend; hips are the hip joints, not the belt; "drive_toe" and "lead_toe" are the tips of the shoes. Give [x, y, confidence, depth]: x and y in image pixels, confidence 0 to 1, depth = how much closer to the camera (+) or farther (-) the joint is than the middle of the pelvis, in torso lengths, usually -1 to 1. For a hidden or blurred joint follow the limb and give your best estimate with confidence below 0.5.`;
 /* 跳到 t，並回傳瀏覽器實際顯示的那一格的時間。骨架要記在那一格上，快速揮臂時才不會落後 */
-const shoot=async(v,t)=>{let m=null;if(v.requestVideoFrameCallback){let z=0;const p=new Promise(r=>{const f=(n,d)=>{if(z)return;if(Math.abs(d.mediaTime-t)<.05){z=1;r(d.mediaTime)}else v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)});const c=v.currentTime;await seek(v,t);if(Math.abs(c-t)>=.0005)m=await Promise.race([p,wait(250).then(()=>null)]);z=1}else await seek(v,t);return m!=null&&Math.abs(m-t)<.2?m:t};
+const shoot=async(v,t,mx)=>{let m=null;if(v.requestVideoFrameCallback){let z=0,go,last=null,ok=0;const p=new Promise(r=>go=r),hit=x=>x<=t+.002&&x>t-1/61;const f=(n,d)=>{if(z)return;last=d.mediaTime;if(hit(last)||ok&&last<=t+.002&&last>t-.2)go(last);else v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f);const c=v.currentTime;await seek(v,t);ok=1;if(Math.abs(c-t)>=.0005)m=await Promise.race([p,wait(mx||(last!=null&&last<=t+.002&&last>t-.12?60:250)).then(()=>last!=null&&last<=t+.002&&last>t-.12?last:null)]);z=1}else await seek(v,t);return m!=null?m:t};
+/* 螢幕錄影常常同一張畫面連續停好幾格。認出「其實是同一張」的格子：只算一次骨架，畫面沒換，骨架就不動。
+   s.pc 依時間排好，每一筆是一張不同的畫面：a 到 b 都顯示這一張，t 是骨架所在的時間 */
+const sigOf=(s,v)=>{const W=v.videoWidth,H=v.videoHeight,[x,y,w,h]=s.sb||[0,0,W,H],k=128/Math.max(w,h),c=s.sg||(s.sg=document.createElement('canvas')),a=Math.max(8,Math.round(w*k)),b=Math.max(8,Math.round(h*k));if(c.width!==a||c.height!==b){c.width=a;c.height=b}const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(v,x,y,w,h,0,0,a,b);return g.getImageData(0,0,a,b).data},
+ sameP=(A,B)=>{if(!A||!B||A.length!==B.length)return false;let n=0;const m=A.length/4*.0006+2;for(let i=0;i<A.length;i+=4)if((Math.abs(A[i]-B[i])>24||Math.abs(A[i+1]-B[i+1])>24||Math.abs(A[i+2]-B[i+2])>24)&&++n>m)return false;return true},
+ /* 影片跳到 t 時實際顯示的是 m 這一格：登記它屬於哪一張畫面 */
+ regP=(s,m,t,g)=>{const P=s.pc,find=x=>{let i=P.length-1;while(i>=0&&P[i].a>x+.0005)i--;return i},same=(u,x)=>u.g?sameP(u.g,g):Math.abs(x-u.a)<.002||x>u.a&&x<=u.b+.0005;let i=find(m),u=P[i];
+  /* 瀏覽器偶爾回報上一格的時間：畫面內容不同，就以內容為準 */
+  if(u&&m<=u.b+.0005&&!same(u,m)){m=t;i=find(m);u=P[i];if(u&&m>u.b&&m-u.b<.02)m=u.b+.0005}
+  const n=P[i+1],e=Math.max(m,Math.min(t,m+.12)),lim=x=>n?Math.min(x,n.a-.0004):x;if(u&&m-u.b<.2&&same(u,m)){u.b=Math.max(u.b,lim(e));return u}if(n&&n.a-m<.2&&n.g&&same(n,m)){n.a=m;return n}
+  if(u&&m<=u.b){/* 夾在同一張的中間卻不一樣：把前一張截短 */u.b=Math.max(u.a,m-.0005)}const q={a:m,b:Math.max(m,lim(e)),g,id:s.pn=(s.pn||0)+1};P.splice(i+1,0,q);return q},
+ /* 內容看起來沒換時，多等一下再看一次：有時是瀏覽器還沒把新的一格畫出來 */
+ seeP=async(s,v,m,t)=>{let g=sigOf(s,v);const u=[...s.pc].reverse().find(q=>q.a<=t+.0005);if(u?.g&&t>u.b+.0005&&sameP(u.g,g)){await wait(34);g=sigOf(s,v)}return regP(s,m,t,g)},
+ picAt=(s,t)=>{const P=s.pc;if(!P?.length)return-1;let l=0,h=P.length-1;if(t<P[0].a-.003)return-1;while(l<h){const m=l+h+1>>1;P[m].a<=t+.003?l=m:h=m-1}const q=P[l],n=P[l+1];return t<=q.b+.003||n&&n.a-q.b<=(s.fg||.05)?l:-1},
+ /* t 這一刻畫面上顯示的那張畫面，骨架要用哪個時間的 */
+ snap=(s,t)=>{const i=picAt(s,t+s.r0),q=s.pc?.[i];return q&&q.t!=null?q.t-s.r0:t},nw=s=>snap(s,s.mt??s.now);
 /* 一格在分析的同時，先請影片跳到下一格，省下等待 */
 const feeder=v=>{let q=null;return{get:async t=>{const x=q;q=null;if(x){const m=await x.p;if(x.t===t)return m}return shoot(v,t)},next:t=>{if(t!=null)q={t,p:shoot(v,t).catch(()=>t)}}}};
 /* 在截圖上畫座標格線，讓 Claude 能把位置讀準 */
 function ruler(c){const g=c.getContext('2d');g.font='bold 15px sans-serif';g.lineWidth=1;for(let i=100;i<Math.max(c.width,c.height);i+=100){g.strokeStyle='#ffe14a55';g.beginPath();if(i<c.width){g.moveTo(i,0);g.lineTo(i,c.height)}if(i<c.height){g.moveTo(0,i);g.lineTo(c.width,i)}g.stroke();g.fillStyle='#000b';if(i<c.width)g.fillRect(i-17,0,34,18);if(i<c.height)g.fillRect(0,i-9,34,18);g.fillStyle='#ffe14a';g.textAlign='center';if(i<c.width)g.fillText(i,i,14);if(i<c.height)g.fillText(i,17,i+6)}return c}
 const NT=[0,.14,.27,.39,.49,.58,.66,.73,.79,.84,.88,.92,.95,.975,1],NA=[.06,.13,.22,.33,.45,.58,.72,.86,1];
-function finish(s,K,a,r,b){s.tl=s.tk0=null;s.r0=r;s.mk=[a,r,b];const Q=K.map(x=>({t:x.t-r,p:x.p})).sort((x,y)=>x.t-y.t);fill(s,Q);s.cams=null;s.f=NT.map(u=>a+(r-a)*u).concat(NA.map(u=>r+(b-r)*u)).map(t=>({t:t-r,p:at(s,t-r)}));s.lift=s.nolift?null:r-a;s.fail=0;s.setup=0;undo=[]}
+function finish(s,K,a,r,b){s.tl=s.tk0=null;s.r0=r;s.mt=null;s.mk=[a,r,b];const Q=K.map(x=>({t:x.t-r,p:x.p})).sort((x,y)=>x.t-y.t);fill(s,Q);s.cams=null;s.f=NT.map(u=>a+(r-a)*u).concat(NA.map(u=>r+(b-r)*u)).map(t=>({t:t-r,p:at(s,t-r)}));s.lift=s.nolift?null:r-a;s.fail=0;s.setup=0;undo=[]}
 async function run(s,manual,au){
  if(s.busy)return;const v=s.v,D=v.duration,W=v.videoWidth,H=v.videoHeight;
  if(!au&&!(s.mk[0]<s.mk[1]&&s.mk[1]<s.mk[2])){say(s,'時間順序要是：抬腳、出手、結束。');return}
@@ -312,13 +329,14 @@ const vel=(R,i,j,T)=>{if(!i)return 0;const a=R[i-1],b=R[i],h=b.t-a.t;return h>.5
 /* 揮臂時手臂常常糊掉，模型會把手臂折回來或放到另一側。
    先找出不合理的手臂（看不清楚、長度不對、折得太緊、畫面上那裡根本沒有東西在動），
    再用前後格的動作推估，最後用「畫面上實際在動的地方」把手肘和手腕拉回正確位置 */
-function motion(s,t,lag){const A=s.th;if(!A||A.length<3)return null;let c=null,a=null,b=null;for(const x of A)if(!c||Math.abs(x.t-t)<Math.abs(c.t-t))c=x;if(Math.abs(c.t-t)>.02)return null;for(const x of A){if(x.t<=c.t-lag*.8&&(!a||x.t>a.t))a=x;if(x.t>=c.t+lag*.8&&(!b||x.t<b.t))b=x}a=a||b;b=b||a;if(!a||Math.abs(a.t-c.t)>lag*5||Math.abs(b.t-c.t)>lag*5)return null;const vw=s.v.videoWidth,vh=s.v.videoHeight,D=x=>x.d||(x.d=x.c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,x.c.width,x.c.height).data),
+function motion(s,t,lag){const A=s.th;if(!A||A.length<3)return null;let c=null,a=null,b=null;for(const x of A)if(!c||Math.abs(x.t-t)<Math.abs(c.t-t))c=x;if(Math.abs(c.t-t)>.02)return null;for(const x of A){if(x.t<=c.t-lag*.8&&(!a||x.t>a.t))a=x;if(x.t>=c.t+lag*.8&&(!b||x.t<b.t))b=x}a=a||b;b=b||a;if(!a||Math.abs(a.t-c.t)>Math.max(.13,lag*5)||Math.abs(b.t-c.t)>Math.max(.13,lag*5))return null;const vw=s.v.videoWidth,vh=s.v.videoHeight,D=x=>x.d||(x.d=x.c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,x.c.width,x.c.height).data),
  px=(x,X,Y)=>{const W=x.c.width,H=x.c.height,u=(X/vw-x.b[0])/x.b[2]*W,v=(Y/vh-x.b[1])/x.b[3]*H,i=Math.round(u),j=Math.round(v);if(i<1||j<1||i>W-2||j>H-2)return null;const d=D(x),r=[0,0,0];for(const[p,q]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const k=((j+q)*W+i+p)*4;r[0]+=d[k];r[1]+=d[k+1];r[2]+=d[k+2]}return r},
  df=(p,q)=>p&&q?Math.max(Math.abs(p[0]-q[0]),Math.abs(p[1]-q[1]),Math.abs(p[2]-q[2]))/5:0,raw=(X,Y)=>{const o=px(c,X,Y);return o?Math.min(df(o,px(a,X,Y)),df(o,px(b,X,Y))):0};
  const g=[];for(let i=1;i<12;i++)for(let j=1;j<12;j++)g.push(raw((c.b[0]+c.b[2]*i/12)*vw,(c.b[1]+c.b[3]*j/12)*vh));const bg=med(g);return(X,Y)=>Math.max(0,Math.min(1,(raw(X,Y)-bg-4)/34))}
-function armFix(s,K,tl,r){const n=K.length;if(n<5)return K;const T=med(K.map(x=>dist(x.p[1],hip(x.p))))||1,D=Math.max(.7,(r-tl)*4),lag=Math.max(.016,Math.min(D,(r-tl)*4||D)*.022),PI=Math.PI,PI2=PI*2,wr=a=>a-PI2*Math.round(a/PI2),pol=(a,b)=>[Math.atan2(b[1]-a[1],b[0]-a[0]),dist(a,b)],pt=(a,f,l)=>[a[0]+Math.cos(f)*l,a[1]+Math.sin(f)*l],sg=(x0,y0,a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],u=Math.max(0,Math.min(1,((x0-a[0])*x+(y0-a[1])*y)/(x*x+y*y||1)));return Math.hypot(x0-a[0]-u*x,y0-a[1]-u*y)};let fixed=0;
+const ARMP={f:1.3,u:.27,e:1.4,w:.8,b:.3,c:4.8,se:1.7,sw:.45,k:.78,sat:.6,j:.3,m:.2};
+function armFix(s,K,tl,r){const n=K.length;if(n<5)return K;const T=med(K.map(x=>dist(x.p[1],hip(x.p))))||1,D=Math.max(.7,(r-tl)*4),lag=Math.max(.016,Math.min(D,(r-tl)*4||D)*.022),PI=Math.PI,PI2=PI*2,wr=a=>a-PI2*Math.round(a/PI2),pol=(a,b)=>[Math.atan2(b[1]-a[1],b[0]-a[0]),dist(a,b)],pt=(a,f,l)=>[a[0]+Math.cos(f)*l,a[1]+Math.sin(f)*l],sg=(x0,y0,a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],u=Math.max(0,Math.min(1,((x0-a[0])*x+(y0-a[1])*y)/(x*x+y*y||1)));return Math.hypot(x0-a[0]-u*x,y0-a[1]-u*y)};let fixed=0;s.qc=null;
  /* 落地到出手，真實時間至少 0.1 到 0.2 秒；出手若被認錯的手帶得太早，修正範圍也不能跟著縮短 */
- const inS=x=>x.t>tl-D*.14&&x.t<Math.max(r,tl+D*.25)+D*.14,rel=(x,q)=>[q[0]-x.p[1][0],q[1]-x.p[1][1]],dv=(i,k,j)=>dist(rel(K[i],K[i].p[j]),rel(K[k],K[k].p[j]));
+ const inS=x=>x.t>tl-D*.14&&x.t<Math.max(r,tl+D*.25)+D*.22,rel=(x,q)=>[q[0]-x.p[1][0],q[1]-x.p[1][1]],dv=(i,k,j)=>dist(rel(K[i],K[i].p[j]),rel(K[k],K[k].p[j]));
  const q85=(S,E,W,f,d)=>{const L=K.filter(x=>x.p[E][2]>.6&&(!f||x.p[W][2]>.6)).map(x=>f?dist(x.p[E],x.p[W]):dist(x.p[S],x.p[E])).sort((a,b)=>a-b);return L.length>4?Math.max(d*.7,Math.min(d*1.5,L[Math.floor(L.length*.85)])):d};
  /* 突然跳到別處、幾格後又跳回來的，是認錯了 */
  const jump=(j,lim,b,v)=>{for(let i=1;i<n-1;i++)for(let k=i;k<n-1;k++){if(k>i&&K[k].t-K[i].t>D*.17||k>i+2&&K[k].t-K[i].t>D*.12&&!inS(K[i]))break;const a=dv(i-1,i,j),c=dv(k,k+1,j),d=dv(i-1,k+1,j);if(a>lim*T&&c>lim*T&&d<.6*Math.min(a,c)+.1*T)for(let q=i;q<=k;q++)b[q]=Math.max(b[q],v)}};
@@ -329,37 +347,46 @@ function armFix(s,K,tl,r){const n=K.length;if(n<5)return K;const T=med(K.map(x=>
   for(let i=0;i<n;i++)if(inS(K[i])&&(S!==2||K[i].t<r-D*.02)&&dist(K[i].p[W],K[i].p[OW])<.18*T&&dist(K[i].p[E],K[i].p[OE])<.3*T){let a=i-1;while(a>0&&dist(K[a].p[E],K[a].p[OE])<.3*T)a--;if(a>=0&&dv(a,i,E)>dv(a,i,OE)+.1*T)b[i]=2}return{b,Lu,Lf}};
  const inter=(i,G)=>{let a=i-1,b=i+1;while(a>=0&&!G[a])a--;while(b<n&&!G[b])b++;const A=a>=0?G[a]:G[b],B=b<n?G[b]:G[a];if(!A)return null;const u=a>=0&&b<n?(K[i].t-K[a].t)/(K[b].t-K[a].t||1):0;return[A[0]+wr(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u,A[2]+wr(B[2]-A[2])*u,A[3]+(B[3]-A[3])*u]};
  const put=(x,E,W,e,w,v=.3)=>{if(e)x.p[E]=[e[0],e[1],v,x.p[E][3]];if(w)x.p[W]=[w[0],w[1],v,x.p[W][3]];x.fx=1;fixed++};
- const arm=(S,E,W,OE,OW,thr)=>{const{b,Lu,Lf}=flags(S,E,W,OE,OW),G=K.map((x,i)=>b[i]?null:[...pol(x.p[S],x.p[E]),...pol(x.p[E],x.p[W])]);if(G.filter(Boolean).length<3)return;
+ const arm=(S,E,W,OE,OW,thr)=>{const OS=S===2?5:2,P1=ARMP;const{b,Lu,Lf}=flags(S,E,W,OE,OW),G=K.map((x,i)=>b[i]?null:[...pol(x.p[S],x.p[E]),...pol(x.p[E],x.p[W])]);if(G.filter(Boolean).length<3)return;
   const done=new Set();
   if(thr){/* 投球手：揮臂那幾格連成一條路一起解。每一格列出很多種手臂位置，挑「畫面上真的有東西在動、又和前後格連得起來」的那一組 */
    const I=[];for(let i=0;i<n;i++)if(inS(K[i])){const m=motion(s,K[i].t,lag);if(m)I.push([i,m])}
-   if(I.length>2){const C=I.map(([i,m])=>{const x=K[i],p=x.p,s0=p[S],h=hip(p),st=T/26,R=Math.ceil((Lu*1.2+Lf*1.35)/st),w=2*R+1,g=new Float32Array(w*w);for(let a=0;a<w;a++)for(let c=0;c<w;c++){const X=s0[0]+(a-R)*st,Y=s0[1]+(c-R)*st;if((a-R)**2+(c-R)**2>R*R)continue;const near=sg(X,Y,p[1],h)<.2*T||Math.hypot(X-p[0][0],Y-p[0][1])<.2*T||!b[i]&&sg(X,Y,p[OE],p[OW])<.13*T&&p[OW][2]>.5;g[c*w+a]=m(X,Y)*(near?.6:1)}
-     const M=(X,Y)=>{const a=Math.round((X-s0[0])/st)+R,c=Math.round((Y-s0[1])/st)+R;return a<0||c<0||a>=w||c>=w?0:g[c*w+a]},ev=(q,f,l,u0)=>{let z=0;const cx=Math.cos(f)*l,cy=Math.sin(f)*l;for(let k=0;k<8;k++){const u=u0+(1-u0)*k/7;z+=M(q[0]+cx*u,q[1]+cy*u)}return z/8},f1=pol(p[E],p[W]),e1=ev(p[E],f1[0],f1[1],.25),mx=(()=>{let z=0;for(let a=0;a<20;a++)for(const ku of[.4,.7,1]){const q=pt(s0,a*PI/10,Lu*ku);for(let c=0;c<30;c++)z=Math.max(z,ev(q,c*PI/15,Lf*.85,.25))}return z})(),
+   const CK=new Map();if(I.length>2){const C=I.map(([i,m])=>{const x=K[i],p=x.p,s0=p[S],h=hip(p),st=T/24,R=Math.ceil((Lu*1.25+Lf*1.5)/st),w=2*R+1,g=new Float32Array(w*w),far=(d,r)=>Math.max(0,Math.min(1,(d-r*T)/(.1*T))),B=[];
+     /* 身體其他部位也在動：把軀幹、頭、腿、手套手佔掉的地方扣掉，剩下還在動的就是投球手的殘影 */
+     const c1=[p[8],p[9],p[10]],c2=[p[11],p[12],p[13]],gl=p[OE][2]>.5&&p[OW][2]>.45&&dist(p[OE],p[E])>.35*T&&dist(p[OW],p[W])>.35*T;let Q=0;
+     for(let a=0;a<w;a++)for(let c=0;c<w;c++){const ra=a-R,rc=c-R;if(ra*ra+rc*rc>R*R)continue;const X=s0[0]+ra*st,Y=s0[1]+rc*st,v=Math.min(1,m(X,Y)/P1.sat);if(v<.12)continue;
+      let k=Math.min(far(sg(X,Y,p[1],h),.27),far(Math.hypot(X-p[0][0],Y-p[0][1]),.24),far(sg(X,Y,p[OS],p[1]),.14));for(const q of[c1,c2])k=Math.min(k,far(sg(X,Y,q[0],q[1]),.2),far(sg(X,Y,q[1],q[2]),.15));if(gl){const gx=p[OW][0]+(p[OW][0]-p[OE][0])*.5,gy=p[OW][1]+(p[OW][1]-p[OE][1])*.5;k=Math.min(k,far(sg(X,Y,p[OS],p[OE]),.16),far(sg(X,Y,p[OE],[gx,gy]),.24))}
+      g[c*w+a]=v*(.15+.85*k);if(k>.05){B.push([X,Y,v*k]);Q+=v*k}}
+     const M=(X,Y)=>{const a=Math.round((X-s0[0])/st)+R,c=Math.round((Y-s0[1])/st)+R;return a<0||c<0||a>=w||c>=w?0:g[c*w+a]},ev=(q,f,l,u0,u1)=>{let z=0;const cx=Math.cos(f)*l,cy=Math.sin(f)*l;for(let k=0;k<9;k++){const u=u0+(u1-u0)*k/8;z+=M(q[0]+cx*u,q[1]+cy*u)}return z/9},f1=pol(p[E],p[W]),e1=ev(p[E],f1[0],f1[1],.25,1.15),q0=Math.max(Q,.5*Lf*.3*T/st/st),
+      cov=c=>{let z=0;const o=c.o;for(const b of B){const d=Math.min(sg(b[0],b[1],s0,c.q),sg(b[0],b[1],c.q,o));if(d<.24*T)z+=b[2]*(d<.12*T?1:(.24*T-d)/(.12*T))}return z/q0},
+      mx=(()=>{let z=0;for(let a=0;a<20;a++)for(const ku of[.4,.7,1]){const q=pt(s0,a*PI/10,Lu*ku);for(let c=0;c<30;c++)z=Math.max(z,ev(q,c*PI/15,Lf*.85,.25,1.15))}return z})(),
       /* 模型說手臂在這裡，但這裡沒東西在動、別處卻動得很明顯：糊掉的影片就不要相信它 */
-      t2=mx<.3?1:Math.max(0,Math.min(1,(e1/mx-.25)/.3)),tr=t2+(1-t2)*Math.max(0,Math.min(1,(I.length-14)/20)),ve=b[i]===2?0:p[E][2]*tr,vw=b[i]?0:p[W][2]*tr,un=(q,e2,f,l,u)=>{const t=[q[0]+Math.cos(f)*l,q[1]+Math.sin(f)*l],a=dist(q,p[E])/(.3*T),c=dist(t,p[W])/(.3*T);const g0=ev(q,f,l,.25);return{q,w:t,g:g0,z:2.2*g0+.8*ve*Math.exp(-a*a)+.8*vw*Math.exp(-c*c)-.1*M(q[0]+Math.cos(f)*l*1.35,q[1]+Math.sin(f)*l*1.35)-(l<.7*Lf?.08:0)-(u<.6*Lu?.08:0)}};
-     const L=[];for(let a=0;a<20;a++)for(const ku of[.4,.7,1]){const f=a*PI/10,l=Lu*ku,q=pt(s0,f,l);for(let c=0;c<30;c++)for(const kf of[.55,.8,1.05])L.push(un(q,0,c*PI/15,Lf*kf,l))}
-     if(ve)for(let c=0;c<36;c++)for(const kf of[.55,.8,1.05])L.push(un(p[E],0,c*PI/18,Lf*kf,Lu));
-     L.sort((a,c)=>c.z-a.z);const top=[];for(const c of L){if(top.length>=45)break;if(top.every(t=>dist(t.q,c.q)>.14*T||dist(t.w,c.w)>.18*T))top.push(c)}
-     const f=pol(p[E],p[W]);if(b[i]!==2)top.push({...un(p[E],0,f[0],f[1],Lu),own:1});return top});
+      t2=mx<.3?1:Math.max(0,Math.min(1,(e1/mx-.25)/.3)),tr=t2+(1-t2)*Math.max(0,Math.min(1,(I.length-14)/20)),jw=b[i]===2?P1.j:1,ve=p[E][2]*jw*(b[i]===2?tr:Math.max(tr,.4)),vw=(b[i]===1?0:p[W][2]*tr*jw)*Math.min(1,f1[1]/(.6*Lf)),un=(q,f,l,u)=>{const t=[q[0]+Math.cos(f)*l,q[1]+Math.sin(f)*l],a=dist(q,p[E])/(.3*T),c=dist(t,p[W])/(.3*T),g0=ev(q,f,l,.2,1.2),fo=180-Math.abs(wr(Math.atan2(q[1]-s0[1],q[0]-s0[0])-f))*180/PI;return{q,w:t,o:[q[0]+Math.cos(f)*l*1.3,q[1]+Math.sin(f)*l*1.3],g:g0,z:P1.f*g0+P1.u*ev(s0,Math.atan2(q[1]-s0[1],q[0]-s0[0]),u,.45,1)+P1.e*ve*Math.exp(-a*a)+P1.w*vw*Math.exp(-c*c)-(l<.7*Lf?.08:0)-(u<.6*Lu?.08:0)-(fo<35?P1.b*(1-fo/35):0)}};
+     const L=[];for(let a=0;a<24;a++)for(const ku of[.4,.7,1]){const f=a*PI/12,l=Lu*ku,q=pt(s0,f,l);for(let c=0;c<30;c++)for(const kf of[.55,.8,1.05])L.push(un(q,c*PI/15,Lf*kf,l))}
+     if(ve)for(let c=0;c<36;c++)for(const kf of[.55,.8,1.05])L.push(un(p[E],c*PI/18,Lf*kf,Lu));
+     const more=(L,n,a,b2)=>{L.sort((a,c)=>c.z-a.z);const o=[];for(const c of L){if(o.length>=n)break;if(o.every(t=>dist(t.q,c.q)>a*T||dist(t.w,c.w)>b2*T))o.push(c)}return o};
+     const f=pol(p[E],p[W]),top=more(L,140,.1,.12);top.push({...un(p[E],f[0],f[1],Lu),own:1});for(const c of top)c.z+=P1.c*(c.cv=cov(c));{/* 模型的手腕漏掉一大片殘影時，不要再偏向它 */const ow=top.find(c=>c.own),bc=Math.max(...top.map(c=>c.cv)),k=bc>.15?Math.max(0,Math.min(1,(.95-ow.cv/bc)/P1.m)):0;if(k)for(const c of top){const d=dist(c.w,p[W])/(.3*T);c.z-=k*P1.w*vw*Math.exp(-d*d)}}CK.set(i,(e,w2)=>{const f=pol(e,w2),l=Math.max(.3*Lf,f[1]),c={q:e,w:w2,o:[e[0]+Math.cos(f[0])*l*1.3,e[1]+Math.sin(f[0])*l*1.3]};return[mx,ev(e,f[0],l,.2,1.1),cov(c),Math.max(...top.map(c=>c.cv))]});const own=top.find(c=>c.own),o=more(top.filter(c=>!c.own),45,.12,.15);if(own)o.push(own);return o});
     const edge=k=>{const g=G[k];if(!g)return null;const x=K[k];return[{q:x.p[E],w:x.p[W],z:0}]},pre=I[0][0]-1>=0?edge(I[0][0]-1):null,post=I[I.length-1][0]+1<n?edge(I[I.length-1][0]+1):null;
-    const step=(a,xa,c,xc)=>{const k=Math.max(1,(xc.t-xa.t)/(D*.036)),e=dist(rel(xa,a.q),rel(xc,c.q))/(.85*T*k),w=dist(rel(xa,a.w),rel(xc,c.w))/(.55*T*k);return .75*Math.min(1.5,e*e)+.75*Math.min(1.5,w*w)};
+    const step=(a,xa,c,xc)=>{const k=Math.max(1,(xc.t-xa.t)/(D*.036)),e=dist(rel(xa,a.q),rel(xc,c.q))/(P1.se*T*k),w=dist(rel(xa,a.w),rel(xc,c.w))/(P1.sw*T*k);return P1.k*Math.min(1.5,e*e)+P1.k*Math.min(1.5,w*w)};
     let P=C[0].map(c=>c.z-(pre?step(pre[0],K[I[0][0]-1],c,K[I[0][0]]):0));const B=[];for(let k=1;k<C.length;k++){const q=[],bk=[];for(const c of C[k]){let m=-1e9,z=0;C[k-1].forEach((a,j)=>{const v=P[j]-step(a,K[I[k-1][0]],c,K[I[k][0]]);if(v>m){m=v;z=j}});q.push(m+c.z);bk.push(z)}P=q;B.push(bk)}
     if(post)P=P.map((v,j)=>v-step(C[C.length-1][j],K[I[I.length-1][0]],post[0],K[I[I.length-1][0]+1]));
-    let j=P.indexOf(Math.max(...P));for(let k=C.length-1;k>=0;k--){const c=C[k][j],i=I[k][0],x=K[i];done.add(i);if(!c.own){const e=dist(c.q,x.p[E])>(x.p[E][2]>.6?.24:.16)*T||b[i]===2,w=dist(c.w,x.p[W])>(x.p[W][2]>.6?.3:.2)*T||b[i];if(e||w)put(x,E,W,e?c.q:null,w?c.w:null,c.g>.5?.5:.3)}if(k)j=B[k-1][j]}}}
+    let j=P.indexOf(Math.max(...P));for(let k=C.length-1;k>=0;k--){const c=C[k][j],i=I[k][0],x=K[i];done.add(i);if(c.own)b[i]=0;else{const e=dist(c.q,x.p[E])>(x.p[E][2]>.6?.24:.16)*T||b[i]===2,w=dist(c.w,x.p[W])>(x.p[W][2]>.6?.3:.2)*T||b[i];if(e||w)put(x,E,W,e?c.q:null,w?c.w:null,c.g>.5?.5:.3)}if(k)j=B[k-1][j]}
+    /* 把關：每一格最後的手臂，有沒有真的蓋在畫面上正在動的手臂上 */
+    s.qc=I.map(([i])=>{const x=K[i],[a,g,c,bc]=CK.get(i)(x.p[E],x.p[W]);return{t:x.t,a,g,c,bc,ok:a<.3||bc<.12||g>.45*a&&c>.62*bc||I.length>14&&!x.fx&&x.p[E][2]>.6&&x.p[W][2]>.6}})}}
   for(let i=0;i<n;i++)if(b[i]&&!done.has(i)){const g=inter(i,G);if(!g)continue;const q=b[i]===2?pt(K[i].p[S],g[0],Math.max(.35*Lu,g[1])):K[i].p[E];put(K[i],E,W,b[i]===2?q:null,pt(q,g[2],Math.max(.4*Lf,g[3])))}};
  if(!s.armOff)arm(2,3,4,6,7,1);arm(5,6,7,3,4,0);s.fixed=fixed;return K}
 const joinK=(s,TW,tl,r)=>{const K=s.raw.concat(s.far||[]).map(x=>toKey(x,s.hand,TW)).concat((s.more||[]).map(x=>({t:x.t,p:x.p.map(q=>[...q])}))).sort((x,y)=>x.t-y.t);tidy(K);return tl==null?K:armFix(s,K,tl,r)};
 /* 結果先給人看，剩下還沒看過的每一格在背景補齊（播放時暫停），骨架才會每一格都貼著人 */
 async function fillMore(s){const R=s.raw,tk=s.tok;if(!R||!s.real||s.fill===R)return;s.fill=R;const v=document.createElement('video'),ok=()=>s.raw===R&&s.tok===tk&&!undo.length&&!opt.ed,TW=med(R.map(r=>r.wt)),m0=$('msg'+s.id).textContent;v.muted=true;v.playsInline=true;v.preload='auto';v.setAttribute('aria-hidden','true');v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';document.body.append(v);
  const tell=t=>{if(!s.busy&&$('msg'+s.id).textContent.startsWith(m0))$('msg'+s.id).textContent=m0+t};
- try{await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=j;setTimeout(j,15000);v.src=s.v.currentSrc||s.url;v.load()});const W=v.videoWidth,H=v.videoHeight,D=v.duration,ts=R.map(r=>r.t),gs=ts.slice(1).map((t,i)=>t-ts[i]).filter(x=>x>.006),fi=Math.max(1/61,Math.min(.05,...gs)),a=Math.max(0,s.mk[0]-.1),b=Math.min(D-.02,s.mk[2]+.1),st=Math.max(fi,(b-a)/300),known=ts.concat((s.far||[]).map(x=>x.t),(s.more||[]).map(x=>x.t)),L=[];for(let t=a+st/2;t<b;t+=st)if(!known.some(x=>Math.abs(x-t)<st*.62))L.push(t);
+ try{await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=j;setTimeout(j,15000);v.src=s.v.currentSrc||s.url;v.load()});const W=v.videoWidth,H=v.videoHeight,D=v.duration,ts=R.map(r=>r.t),a=Math.max(0,s.mk[0]-.1),b=Math.min(D-.02,s.mk[2]+.1),st=Math.max(1/60,(b-a)/300),known=ts.concat((s.far||[]).map(x=>x.t),(s.more||[]).map(x=>x.t)),L=[];s.pc=s.pc||[];for(let t=a+st/2;t<b;t+=st)if(!known.some(x=>Math.abs(x-t)<.004)&&!s.pc.some(q=>t>q.a-.0005&&t<q.b+.0005))L.push(t);
   const r0=s.r0,z=(b-a)*.25;L.sort((x,y)=>(Math.abs(x-r0)>z)-(Math.abs(y-r0)>z)||x-y);let n=0;const show1=()=>{const Q=joinK(s,TW,s.r0+s.tl,s.r0);fill(s,Q.map(x=>({t:x.t-s.r0,p:x.p})));s.cams=null;rekey(s);s.u=uOf(s,s.now);if(!playing){draw(s);scene()}};
-  for(const[i,t]of L.entries()){while(ok()&&(playing||document.hidden||SS.some(x=>x.busy)))await wait(200);if(!ok())return;const m=await shoot(v,t);if(known.some(x=>Math.abs(x-m)<.004))continue;known.push(m);
-   const g0=at(s,m-s.r0),h=hip(g0),T=s.T,w=5.4*T,x0=Math.max(0,h[0]-w/2),y0=Math.max(0,h[1]-w*.52),x1=Math.min(W,h[0]+w/2),y1=Math.min(H,h[1]+w*.48),bx=[x0/W,y0/H,(x1-x0)/W,(y1-y0)/H],P=await pose();if(SS.some(x=>x.busy)||!ok()){known.pop();continue}
+  for(const[i,t]of L.entries()){while(ok()&&(playing||document.hidden||SS.some(x=>x.busy)))await wait(200);if(!ok())return;const m=await shoot(v,t),i0=s.pc.length,pq=await seeP(s,v,m,t);if(s.pc.length===i0||known.some(x=>Math.abs(x-m)<.004)){if(!(i%12))await wait(0);continue}known.push(m);
+   const g0=at(s,m-s.r0),h=hip(g0),T=s.T,w=5.4*T,x0=Math.max(0,h[0]-w/2),y0=Math.max(0,h[1]-w*.52),x1=Math.min(W,h[0]+w/2),y1=Math.min(H,h[1]+w*.48),bx=[x0/W,y0/H,(x1-x0)/W,(y1-y0)/H],P=await pose();if(SS.some(x=>x.busy)||!ok()){known.pop();const z=s.pc.indexOf(pq);if(z>=0)s.pc.splice(z,1);continue}
    P.reset();const gc=grab(v,bx,560),o=await P.look(gc);if(!ok())return;if(s.th&&m>r0+s.tl*1.7&&m<r0-s.tl*.7){const k=270/Math.max(gc.width,gc.height),x=document.createElement('canvas');x.width=Math.round(gc.width*k);x.height=Math.round(gc.height*k);x.getContext('2d').drawImage(gc,0,0,x.width,x.height);s.th.push({t:m,c:x,b:bx})}if(!o)continue;const p=toKey(rawKey(o,bx,W,H,m),s.hand,TW).p;if(dist(hip(p),h)>.5*T)continue;
    for(const g of[[[2,5],[3,6],[4,7]],[[8,11],[9,12],[10,13],[14,15]]]){let k=0,q=0;for(const[x,y]of g){k+=dist(p[x],g0[x])+dist(p[y],g0[y]);q+=dist(p[x],g0[y])+dist(p[y],g0[x])}if(q<k*.7)for(const[x,y]of g)[p[x],p[y]]=[p[y],p[x]]}
-   p.forEach((q,j)=>{const d=dist(q,g0[j])/T;if(d>1.1||d>.4&&q[2]<.55)p[j]=[g0[j][0],g0[j][1],.3,g0[j][3]]});s.more.push({t:m,p});if(++n===Math.round(L.length/2)&&L.length>30)show1();tell(`　正在補齊每一格的骨架 ${Math.round((i+1)/L.length*100)}%`);await wait(8)}
-  if(n){show1();while(ok()&&(playing||s.cm))await wait(300);if(ok()&&!SS.some(x=>x.busy)){notes();chart();ui(1);steps()}}tell('　每一格的骨架都已補齊。');if(s.isDef)putDef(s).catch(()=>{})}
+   p.forEach((q,j)=>{const d=dist(q,g0[j])/T;if(d>1.1||d>.4&&q[2]<.55)p[j]=[g0[j][0],g0[j][1],.3,g0[j][3]]});s.more.push({t:m,p});pq.t=m;if(++n===Math.round(L.length/2)&&L.length>30)show1();tell(`　正在補齊每一格的骨架 ${Math.round((i+1)/L.length*100)}%`);await wait(8)}
+  s.fg=Math.max(s.fg||0,2.2*st);if(n){show1();while(ok()&&(playing||s.cm))await wait(300);if(ok()&&!SS.some(x=>x.busy)){notes();chart();ui(1);steps();soloSet(s)}}tell('　每一格的骨架都已補齊。');if(s.isDef)putDef(s).catch(()=>{})}
  catch(e){tell('')}finally{v.removeAttribute('src');v.load();v.remove()}}
 function settle(s){/* 由已偵測的每一格算出各個時間點與骨架；手動改時間（s.fx）時不必重跑模型 */
  const R=s.raw,T=med(R.map(r=>r.T)),TW=med(R.map(r=>r.wt)),n=R.length,x=s.fx||{},w=s.hand==='L'?15:16,at0=t=>{let b=0;R.forEach((r,i)=>{if(Math.abs(r.t-t)<Math.abs(R[b].t-t))b=i});return b};
@@ -376,12 +403,14 @@ function settle(s){/* 由已偵測的每一格算出各個時間點與骨架；�
 async function detect(s,au){
  if(s.busy)return;const v=s.v,D=v.duration,W=v.videoWidth,H=v.videoHeight;s.hand=$('hd'+s.id).value;s.view=$('vw'+s.id).value;
  if(!au){if(!(s.mk[0]<s.mk[1]&&s.mk[1]<s.mk[2])){say(s,'時間順序要是：抬腳、出手、結束。');return}if(s.raw&&s.rawBox===JSON.stringify(s.box)&&s.raw[0].t<=s.mk[0]+.1&&s.raw[s.raw.length-1].t>=s.mk[2]-.1){pause();s.fx={a:s.mk[0],r:s.mk[1],b:s.mk[2]};settle(s);all();focus(s);await seekAll(0);say(s,'已照新的時間重新計算。');return}}
- pause();s.busy=1;s.half=0;lock(s);all();let dead=0;s.ctl={abort:()=>dead=1};$('stop'+s.id).hidden=false;const stop=()=>{if(dead)throw{code:'cancelled'}},done=async o=>{const R=o.R;s.hand=o.hand;s.view=o.view;$('hd'+s.id).value=o.hand;$('vw'+s.id).value=o.view;
+ pause();s.busy=1;s.pic=null;s.half=0;lock(s);all();let dead=0;s.ctl={abort:()=>dead=1};$('stop'+s.id).hidden=false;const stop=()=>{if(dead)throw{code:'cancelled'}},done=async o=>{const R=o.R;s.hand=o.hand;s.view=o.view;$('hd'+s.id).value=o.hand;$('vw'+s.id).value=o.view;
+  s.pc=o.pc||s.pc||[];s.th=o.th||s.th;{/* 骨架的時間放在這張畫面顯示的正中間 */const by=new Map(s.pc.map(q=>[q.id,q]));for(const q of s.pc)q.t=null;for(const r of R){const q=by.get(r.pi);if(q)r.t=q.t=(q.a+q.b)/2}R.sort((x,y)=>x.t-y.t);for(const x of s.th||[]){const q=by.get(x.pi);if(q?.t!=null)x.t=q.t}s.th?.sort((x,y)=>x.t-y.t);
+   const gp=s.pc.slice(1).map((q,i)=>q.a-s.pc[i].b).filter(x=>x>.006);s.fg=Math.max(.02,Math.min(.06,1.6*Math.min(.0375,...gp)))}
   s.raw=R;s.far=o.far||[];s.more=[];s.moreH=s.hand;s.rawBox=JSON.stringify(s.box);s.ai='';s.fx=au?null:{a:s.mk[0],r:s.mk[1],b:s.mk[2]};settle(s);s.busy=0;prog(s);all();focus(s);await seekAll(0);
   const low=R.reduce((q,r)=>q+[13,14,15,16,25,26,27,28].filter(j=>r.q[j][2]<.4).length,0)/R.length/8;say(s,o.cf<.9?`這次沒有把握，逐格偵測 ${R.length} 格。時間點可能不對，請按下面的「時間點判錯了？」改正。`:`${au?`自動判斷：${s.hand==='R'?'右投':'左投'}、${s.view==='side'?'側面拍':'正面或背面拍'}。`:''}逐格偵測 ${R.length} 格，花了 ${Math.max(1,Math.round((s.ms||0)/1000))} 秒。${low>.25?'有些關節被身體擋住，位置是推估的。':''}`)};
  try{
   if(!s.t1)poseSet(1);say(s,'載入動作偵測模型…',3);let P=await pose((f,g,z)=>say(s,`載入模型 ${(g/1e6).toFixed(0)} / ${(z/1e6).toFixed(0)} MB`,3+f*17));stop();
-  const bx=s.box||[0,0,1,1],fd=feeder(v),T0=performance.now(),left=(a,n,i,more)=>{const x=(performance.now()-a)/Math.max(1,i)*(n-i+more)/1000;return i>5?`，大約再 ${Math.max(1,Math.round(x))} 秒`:''},look=async(t,nx)=>{const m=await fd.get(t);stop();const c=grab(v,bx,960);fd.next(nx);const o=await P.look(c);return o?rawKey(o,bx,W,H,m):{t:m,none:1}};s.th=[];
+  const bx=s.box||[0,0,1,1],fd=feeder(v),T0=performance.now(),left=(a,n,i,more)=>{const x=(performance.now()-a)/Math.max(1,i)*(n-i+more)/1000;return i>5?`，大約再 ${Math.max(1,Math.round(x))} 秒`:''},look=async(t,nx)=>{const m=await fd.get(t);stop();const c=grab(v,bx,960);fd.next(nx);const o=await P.look(c);return o?rawKey(o,bx,W,H,m):{t:m,none:1}};s.th=[];s.pc=[];s.fg=0;
   let lo,hi,L0=null;
   if(au){
    /* 1. 快速看整支影片，找手腕動得最快的一段 */
@@ -396,9 +425,10 @@ async function detect(s,au){
   const flip=c=>{const f=document.createElement('canvas');f.width=c.width;f.height=c.height;const g=f.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(c,0,0);return f},unflip=o=>{const m=a=>{const q=a.slice();for(const[u,v]of[[1,4],[2,5],[3,6],[7,8],[9,10],...PAIR,[17,18],[19,20],[21,22]])[q[u],q[v]]=[a[v],a[u]];return q};return{l:m(o.l.map(p=>[1-p[0],p[1],p[2]])),w:o.w.length?m(o.w.map(p=>[-p[0],p[1],p[2]])):[]}};
   const see=async(c,b,mir)=>{P.reset();const o=await P.look(mir?flip(c):c);return o?rawKey(mir?unflip(o):o,b,W,H,0):null};
   /* 每一格都留一張小圖，給「每一步的關節骨架」用 */
-  const keep=(m,c,b)=>{const k=270/Math.max(c.width,c.height),x=document.createElement('canvas');x.width=Math.round(c.width*k);x.height=Math.round(c.height*k);x.getContext('2d').drawImage(c,0,0,x.width,x.height);s.th.push({t:m,c:x,b})};
-  const run=async(L,p0,p1,multi,more)=>{const N0=[],a=performance.now();for(const[i,t]of L.entries()){say(s,`2／2　逐格偵測關節${left(a,L.length,i,more||0)}`,p0+(p1-p0)*i/L.length);const m=await fd.get(t);stop();const old=R.find(x=>Math.abs(x.t-m)<.004);if(old&&(!multi||old.alt.length>1)||N0.some(x=>Math.abs(x.t-m)<.004)){fd.next(L[i+1]);continue}
-    const b=cropAt(m,5.4),c=grab(v,b,560);fd.next(L[i+1]);if(!old)keep(m,c,b);const A=old?[old]:[await see(c,b,0)];if(multi)A.push(await see(c,b,1));stop();const g=A.filter(Boolean);if(!g.length)continue;const k=old||g[0];if(!old)k.t=m;k.alt=(old?old.alt:[g[0].q.map(p=>[...p])]).concat(g.filter(x=>x!==k).map(x=>x.q));if(!old)N0.push(k)}R.push(...N0);R.sort((x,y)=>x.t-y.t)};
+  {/* 認畫面用的範圍：投手整個動作會經過的地方 */const Z=G.filter(r=>r.t>=lo-.3&&r.t<=hi+.3),Q=Z.length>2?Z:G;s.sb=null;if(Q.length){const T=med(Q.map(r=>r.T)),X=Q.map(r=>r.h[0]),Y=Q.map(r=>r.h[1]),x0=Math.max(0,Math.min(...X)-2.8*T),y0=Math.max(0,Math.min(...Y)-2.6*T),x1=Math.min(W,Math.max(...X)+2.8*T),y1=Math.min(H,Math.max(...Y)+2.2*T);if(x1-x0>40&&y1-y0>40)s.sb=[x0,y0,x1-x0,y1-y0]}}
+  const keep=(m,c,b,pi)=>{const k=270/Math.max(c.width,c.height),x=document.createElement('canvas');x.width=Math.round(c.width*k);x.height=Math.round(c.height*k);x.getContext('2d').drawImage(c,0,0,x.width,x.height);s.th.push({t:m,c:x,b,pi})};
+  const run=async(L,p0,p1,multi,more)=>{const N0=[],a=performance.now();for(const[i,t]of L.entries()){say(s,`2／2　逐格偵測關節${left(a,L.length,i,more||0)}`,p0+(p1-p0)*i/L.length);const m=await fd.get(t);stop();const q=await seeP(s,v,m,t),old=R.find(x=>x.pi===q.id);if(old&&(!multi||old.alt.length>1)||N0.some(x=>x.pi===q.id)){fd.next(L[i+1]);continue}
+    const b=cropAt(m,5.4),c=grab(v,b,560);fd.next(L[i+1]);if(!old)keep(m,c,b,q.id);const A=old?[old]:[await see(c,b,0)];if(multi)A.push(await see(c,b,1));stop();const g=A.filter(Boolean);if(!g.length)continue;const k=old||g[0];if(!old){k.t=m;k.pi=q.id}k.alt=(old?old.alt:[g[0].q.map(p=>[...p])]).concat(g.filter(x=>x!==k).map(x=>x.q));if(!old)N0.push(k)}R.push(...N0);R.sort((x,y)=>x.t-y.t)};
   await run(L0||grid,45,72,0,20);if(R.length<8)throw{code:'nobody'};
   let T=med(R.map(r=>r.T));{/* 人的大小或位置突然跳掉的格子不要 */const ok=R.filter((r,i)=>{const a=R[i-1],b=R[i+1];return!(r.T<T*.45||r.T>T*1.9||a&&b&&dist(r.h,a.h)>.9*T&&dist(r.h,b.h)>.9*T)});R.length=0;R.push(...ok)}
   weave(R,T);if(au){s.hand=whichHand(R,T)?'L':'R';$('hd'+s.id).value=s.hand}const z=Math.max(.12,(hi-lo)*.1),swing=()=>{const c=au?R[events(R,s.hand==='L',T,null).ir].t:s.mk[1],E=[];for(let t=c-z*1.5;t<=c+z*.8;t+=Math.max(1/60,z*2.3/18))if(t>0&&t<D-.02)E.push(t);return E};
@@ -408,8 +438,8 @@ async function detect(s,au){
   if(au){/* 轉場或剛追到人的頭幾格，骨架會整個跳掉，不要當成投球的開頭 */let k=0;const J=[0,11,12,23,24,25,26,27,28];for(let i=1;i<R.length*.35&&R.length-i>8;i++){const p=R[i-1],r=R[i];if(J.reduce((a,j)=>a+dist(p.q[j],r.q[j]),0)/9/T>Math.max(.5,6*(r.t-p.t)))k=i}R.splice(0,k)}
   const cf=au?sure(R,s.hand==='L',T):9;
   /* 找到的那一段不像投球：換比較準的模型，或改看影片的其他時間，再找一次，留下比較像的 */
-  if(cf<.9&&!s.t1){s.t1={R,far:[],cf,hand:s.hand,view:s.view,win:poseLite&&lookMs<700?null:[lo,hi]};if(poseLite&&lookMs<700)poseSet(0);s.busy=0;say(s,'這一段不太像投球，再找一次…',20);return detect(s,1)}
-  const far=G.filter(r=>!r.none&&(r.t<R[0].t-.02||r.t>R[R.length-1].t+.02)&&dist(r.h,R[r.t<R[0].t?0:R.length-1].h)<6*T).map(r=>({...r,alt:undefined,g:undefined}));s.ms=performance.now()-T0;const o=s.t1&&s.t1.cf>=cf?s.t1:{R,far,cf,hand:s.hand,view:s.view};s.t1=null;await done(o)
+  if(cf<.9&&!s.t1){s.t1={R,pc:s.pc,th:s.th,far:[],cf,hand:s.hand,view:s.view,win:poseLite&&lookMs<700?null:[lo,hi]};if(poseLite&&lookMs<700)poseSet(0);s.busy=0;say(s,'這一段不太像投球，再找一次…',20);return detect(s,1)}
+  const far=G.filter(r=>!r.none&&(r.t<R[0].t-.02||r.t>R[R.length-1].t+.02)&&dist(r.h,R[r.t<R[0].t?0:R.length-1].h)<6*T).map(r=>({...r,alt:undefined,g:undefined}));s.ms=performance.now()-T0;const o=s.t1&&s.t1.cf>=cf?s.t1:{R,far,cf,hand:s.hand,view:s.view,pc:s.pc,th:s.th};s.t1=null;await done(o)
  }catch(e){const c=e?.code;prog(s);if(s.t1&&c!=='cancelled'){const o=s.t1;s.t1=null;await done(o);s.ctl=null;$('stop'+s.id).hidden=true;lock(s);all();return}s.t1=null;$('stop'+s.id).hidden=true;s.ctl=null;s.busy=0;
   if(c==='model'&&smp&&s.has){say(s,'偵測模型無法在這台裝置執行，改請 Claude 標記。');await wait(900);return run(s,0,au)}
   console.warn('detect',e);const no=c==='nobody'||c==='nopitch';s.fail=!no;if(!s.f&&au)await guess(s);s.setup=no&&!s.f?1:0;say(s,c==='nobody'?'多數畫面找不到人。請在影像上拖一個框圈住投手，再按「分析動作」。':c==='nopitch'?'找不到投球動作。請自己標出手點，再按「分析動作」。':c==='cancelled'?ERR.cancelled:c==='model'?'偵測模型載入失敗，請檢查網路後按「再試一次分析」。影片仍然可以播放比較。':'這次沒有分析成功，影片仍然可以播放比較。請按「再試一次分析」。')}
@@ -420,16 +450,26 @@ const rd=s=>s.has&&s.an&&!s.busy&&!s.setup,lead=()=>rd(S.A)&&mode!=='B'?S.A:rd(S
 const tland=s=>s.tl??s.f[land(s)].t,pland=s=>s.tl!=null?at(s,s.tl):s.f[land(s)].p,anc=s=>[s.f[0].t,tland(s),0,s.f[N-1].t],pace=s=>s.spd||(s.k==='slow'?Math.max(2,s.x):1);
 /* 把一支影片的時間換成另一支影片同一個動作階段的時間；回傳 [時間, 速度比] */
 function mapT(m,o,t){if(m===o)return[t,1];if($('sy').value==='r'){const k=pace(o)/pace(m);return[Math.max(o.an[0],Math.min(o.an[3],t*k)),k]}const a=m.an,b=o.an;let i=0;while(i<2&&t>=a[i+1])i++;const k=(b[i+1]-b[i])/((a[i+1]-a[i])||1);return[b[i]+(Math.max(a[0],Math.min(a[3],t))-a[i])*k,k]}
-function show(s,vt){s.now=vt-(s.r0||0);if(s.f)s.u=uOf(s,s.now);else if(s.setup&&s.v.duration)$('tm'+s.id).value=1000*vt/s.v.duration;draw(s)}
-function hook(s){const v=s.v;if(v.requestVideoFrameCallback){const f=(n,m)=>{if(!s.sk){s.live=playing;show(s,m.mediaTime);s.live=0;if(!playing&&s===lead())ui(1)}v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}else v.addEventListener('seeked',()=>show(s,v.currentTime))}
+/* 停住時，把目前這一格影片拍下來 */
+function shot(s){const v=s.v,W=v.videoWidth,H=v.videoHeight;if(!W||v.readyState<2||s.busy){s.pic=null;return}const k=Math.min(1,1920/Math.max(W,H)),c=s.pc0||(s.pc0=document.createElement('canvas')),a=Math.round(W*k),b=Math.round(H*k);if(c.width!==a||c.height!==b){c.width=a;c.height=b}try{c.getContext('2d').drawImage(v,0,0,a,b);s.pic=c}catch(e){s.pic=null}}
+function show(s,vt,mt){const r=s.r0||0;s.now=vt-r;s.mt=mt==null?null:mt-r;if(s.live)s.pic=null;else shot(s);if(s.f)s.u=uOf(s,s.now);else if(s.setup&&s.v.duration)$('tm'+s.id).value=1000*vt/s.v.duration;draw(s)}
+function hook(s){const v=s.v;if(v.requestVideoFrameCallback){const f=(n,m)=>{if(!s.sk){s.live=playing||s.solo;s.live?show(s,m.mediaTime,m.mediaTime):show(s,v.currentTime);s.live=0;if(s.solo)soloUI(s);else if(!playing&&s===lead())ui(1)}v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}else v.addEventListener('seeked',()=>show(s,v.currentTime))}
 async function seekAll(t){const m=lead();if(!m)return;const o=other(m),j=[go(m,t)];if(rd(o)){const[x]=mapT(m,o,t);if(seen(o))j.push(go(o,x));else{o.now=x;if(o.f)o.u=uOf(o,x)}}await Promise.all(j);ui(1)}
-function pause(keep){if(!keep)hush();playing=0;cancelAnimationFrame(raf);for(const s of SS)s.v?.pause();if($('pp'))$('pp').textContent='播放'}
+function pause(keep){if(!keep)hush();playing=0;cancelAnimationFrame(raf);for(const s of SS){s.v?.pause();if(s.solo){s.solo=0;s.pic=null;soloUI(s)}}if($('pp'))$('pp').textContent='播放'}
+/* A、B 各自從頭到尾播放整支影片，隨時顯示現在是哪個動作，也能直接跳到某個動作 */
+const SN=['抬腿','跨步蓄力','前腳落地','揮臂','離手','收尾'];
+function soloUI(s){const k=s.id,e=$('so'+k);if(!e||e.hidden)return;const D=s.v.duration||1,t=s.now+(s.r0||0),q=s.f?s.now<Math.min(s.an[0],s.tk[0].t)-.02?-1:s.now>s.an[3]+.02?6:stepAt(s,nw(s)):-1;$('pw'+k).textContent=(s.solo?'暫停 ':'播放整支 ')+k;$('wl'+k).textContent=`${q<0?'準備':q>5?'投完了':SN[q]}　${t.toFixed(2)} / ${D.toFixed(1)} 秒`;if(document.activeElement!==$('wt'+k)||s.solo)$('wt'+k).value=1000*t/D;for(const b of $('sx'+k).children)b.setAttribute('aria-pressed',+b.dataset.i===q)}
+function soloSet(s){const k=s.id,ok=rd(s)&&s.f;$('so'+k).hidden=!ok;if(!ok)return;$('sx'+k).innerHTML=stepT(s).map((t,i)=>t==null?'':`<button data-i="${i}" data-t="${t}">${SN[i]}<small>${(t+s.r0).toFixed(2)} 秒</small></button>`).join('');
+ /* 把關結果：揮臂每一格的骨架有沒有貼在手臂上 */
+ const Q=s.real?s.qc||[]:[],X=Q.filter(q=>!q.ok);$('qc'+k).innerHTML=!s.real?'':Q.length<3?'骨架檢查：揮臂的畫面太少，沒辦法自動檢查。':!X.length?`骨架檢查：揮臂 ${Q.length} 格，都貼在手臂上。`:`骨架檢查：揮臂 ${Q.length} 格，有 ${X.length} 格沒把握，請點開確認：<span class="row">${X.slice(0,8).map(q=>`<button data-q="${q.t-s.r0}">${q.t.toFixed(2)} 秒</button>`).join('')}</span>`;soloUI(s)}
+async function solo(s){if(s.solo){pause();s.now=s.v.currentTime-s.r0;draw(s);soloUI(s);return}pause();setEd(0);const v=s.v;if(!s.so||v.currentTime>=v.duration-.08)await goV(s,0);s.so=1;s.solo=1;s.pic=null;v.playbackRate=+$('rt').value;v.onended=()=>{if(s.solo){s.solo=0;s.so=0;soloUI(s)}};try{await v.play()}catch(e){s.solo=0;say(s,'瀏覽器擋住了播放，請再按一次。')}soloUI(s);
+ if(!v.requestVideoFrameCallback){const f=()=>{if(!s.solo)return;s.live=1;show(s,v.currentTime);s.live=0;soloUI(s);requestAnimationFrame(f)};f()}}
 async function play(){const m=lead();if(!m)return;const o=other(m),end=m.an[3];if(m.now>=end-.03||m.now<m.an[0]-.05)await seekAll(m.an[0]);playing=1;$('pp').textContent='暫停';const two=()=>seen(o);
  try{m.v.playbackRate=+$('rt').value;const j=[m.v.play()];if(two())j.push(o.v.play());await Promise.all(j)}catch(e){if(playing){pause();say(m,'瀏覽器擋住了播放，請再按一次「播放」。')}return}
  let back=0;const tick=async n=>{if(!playing)return;const t=m.v.currentTime-m.r0,rt=+$('rt').value;if(stopAt!=null&&(t>=stopAt-.008||m.v.ended)){const x=stopAt,f=stopOk;stopAt=stopOk=null;pause(1);await seekAll(x);f?.();return}
   if(!back&&(t>=end-.005||m.v.ended)){back=1;m.v.pause();o.v.pause();await wait(500);if(!playing)return;await seekAll(m.an[0]);if(!playing)return;m.v.play().catch(()=>{});if(two())o.v.play().catch(()=>{});back=0}
-  else{m.v.playbackRate=rt;if(!m.v.requestVideoFrameCallback)show(m,m.v.currentTime);
-   if(rd(o)){const[x,k]=mapT(m,o,t);if(two()){const d=x-(o.v.currentTime-o.r0);if(Math.abs(d)>.35*Math.max(1,k)&&!o.v.seeking)o.v.currentTime=x+o.r0;else o.v.playbackRate=Math.max(.0625,Math.min(8,rt*k*(1+Math.max(-.6,Math.min(.6,d*3)))));if(o.v.paused&&!o.v.ended)o.v.play().catch(()=>{});if(!o.v.requestVideoFrameCallback)show(o,o.v.currentTime)}else{o.now=x;if(o.f)o.u=uOf(o,x)}}
+  else{m.v.playbackRate=rt;if(!m.v.requestVideoFrameCallback){m.live=1;show(m,m.v.currentTime);m.live=0}
+   if(rd(o)){const[x,k]=mapT(m,o,t);if(two()){const d=x-(o.v.currentTime-o.r0);if(Math.abs(d)>.35*Math.max(1,k)&&!o.v.seeking)o.v.currentTime=x+o.r0;else o.v.playbackRate=Math.max(.0625,Math.min(8,rt*k*(1+Math.max(-.6,Math.min(.6,d*3)))));if(o.v.paused&&!o.v.ended)o.v.play().catch(()=>{});if(!o.v.requestVideoFrameCallback){o.live=1;show(o,o.v.currentTime);o.live=0}}else{o.now=x;if(o.f)o.u=uOf(o,x)}}
    if(n-lastUi>110){lastUi=n;ui();scene()}else if(n-(play.s||0)>45){play.s=n;scene()}}
   raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
 /* ---- 畫面縮放 ---- */
@@ -444,11 +484,11 @@ function poly(g,a,w,c){g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round
 const COL=[['spine','#4d78ff'],['led','#35d06d'],['drv','#ffab4a'],['glv','#35d06d'],['thr','#ffab4a']];
 function draw(s){const c=$('cv'+s.id),L=lay(s);if(!L)return;const dp=Math.min(2,devicePixelRatio||1),{W,H,k,x,y}=L;if(c.width!==Math.round(W*dp)||c.height!==Math.round(H*dp)){c.width=Math.round(W*dp);c.height=Math.round(H*dp)}const g=c.getContext('2d');g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,W,H);
  const px=q=>[q[0]*k+x,q[1]*k+y,q[2],q[3]],vw=s.v.videoWidth,vh=s.v.videoHeight;
- /* 播放時把「這一格影片」和「這一格骨架」畫在同一張圖上，兩者不會差一格 */
- if(s.live)try{g.drawImage(s.v,x,y,vw*k,vh*k)}catch(e){}
+ /* 把「這一格影片」和「這一格骨架」畫在同一張圖上，兩者不會差一格。停住時用跳到定位後拍下的那一格，跳轉途中閃過的別格就不會露出來 */
+ if(s.busy)return;{const z=s.live?s.v:s.pic||(!s.sk&&s.v.readyState>1?s.v:null);if(z&&s.has)try{g.drawImage(z,x,y,vw*k,vh*k)}catch(e){}}
  if(s.setup||!s.f){if(s.setup&&s.box){const[a,b]=px([s.box[0]*vw,s.box[1]*vh]),w=s.box[2]*vw*k,h=s.box[3]*vh*k;g.fillStyle='#0009';g.beginPath();g.rect(0,0,W,H);g.rect(a,b,w,h);g.fill('evenodd');g.strokeStyle='#ffd43b';g.lineWidth=2;g.strokeRect(a,b,w,h)}return}
  if(s.now<Math.min(s.f[0].t,s.tk[0].t)-.25||s.now>Math.max(s.f[N-1].t,s.tk[s.tk.length-1].t)+.25)return;
- const t=s.now,p=at(s,t).map(px),u=Math.max(.8,Math.min(2.2,s.T*k/75)),c0=camAt(s,s.u),sh=(q,v)=>{const c=camAt(s,v);return px([q[0]+c[0]-c0[0],q[1]+c[1]-c0[1]])};
+ const t=nw(s),p=at(s,t).map(px),u=Math.max(.8,Math.min(2.2,s.T*k/75)),c0=camAt(s,s.u),sh=(q,v)=>{const c=camAt(s,v);return px([q[0]+c[0]-c0[0],q[1]+c[1]-c0[1]])};
  if(opt.tr&&!s.cm){const A=s.tk.filter(a=>a.t<=t);const st=Math.max(1,Math.floor(A.length/90));for(const[j,col,w]of[[13,'#7dffb0',1.2],[0,'#9db4ff',1],[3,'#ffc37a',1.2],[4,'#ffe14a',2]]){g.strokeStyle=col;g.lineCap='round';let l=null;for(let i=0;i<=A.length;i+=st){const a=A[Math.min(i,A.length-1)];if(!a)break;const q=i>=A.length?p[j]:sh(a.p[j],uOf(s,a.t));if(l){g.globalAlpha=.2+.75*i/A.length;g.lineWidth=w*u;g.beginPath();g.moveTo(l[0],l[1]);g.lineTo(q[0],q[1]);g.stroke()}l=q}if(l){g.globalAlpha=.95;g.beginPath();g.moveTo(l[0],l[1]);g.lineTo(p[j][0],p[j][1]);g.stroke()}g.globalAlpha=1}}
  if(mode==='O'&&s===S.A&&S.B.f){const o=S.B,m=o.f&&at(o,mapT(s,o,t)[0]),h=hip(m),h2=hip(p),z=s.T*k/o.T,d=face(o)===face(s)?1:-1,q=m.map(a=>[h2[0]+(a[0]-h[0])*z*d,h2[1]+(a[1]-h[1])*z]),r=rig(q);for(const w of[1,0])for(const[n]of COL)poly(g,r[n],(w?5:2.8)*u,w?'#0007':'#5ec4ff')}
  const r=rig(p);for(const w of[1,0])for(const[n,cl]of COL)poly(g,r[n],(w?4.6:2.4)*u,w?'#0008':cl);
@@ -542,7 +582,7 @@ function comment(s){if(!s.f)return[];const o=[],T=s.T,pl=pland(s),pr=s.f[R].p,tl
  o.skip=skip;return o}
 /* 逐則播放：播到那一刻停下來，標出部位並顯示評語 */
 let talking=0,talkId=0,stopAt=null,stopOk=null;
-function cap(s,c){s.cm=c||null;const e=$('cap'+s.id);e.hidden=!c;if(c){e.textContent='';const b=document.createElement('b'),k=document.createElement('span');k.className='t'+c.k;k.textContent=TONE[c.k];b.append(k,c.title);e.append(b,c.text)}draw(s);if(c&&s.tf&&s.f){const p=at(s,s.now),y=Math.max(...c.at.map(i=>p[i][1]*s.tf.k+s.tf.y));const top=y>s.tf.H*.6;e.style.top=top?'0':'auto';e.style.bottom=top?'auto':'0'}}
+function cap(s,c){s.cm=c||null;const e=$('cap'+s.id);e.hidden=!c;if(c){e.textContent='';const b=document.createElement('b'),k=document.createElement('span');k.className='t'+c.k;k.textContent=TONE[c.k];b.append(k,c.title);e.append(b,c.text)}draw(s);if(c&&s.tf&&s.f){const p=at(s,nw(s)),y=Math.max(...c.at.map(i=>p[i][1]*s.tf.k+s.tf.y));const top=y>s.tf.H*.6;e.style.top=top?'0':'auto';e.style.bottom=top?'auto':'0'}}
 function hush(){talkId++;talking=0;stopAt=null;const f=stopOk;stopOk=null;f?.();for(const s of SS)if(s.cm)cap(s);$('tk').textContent='講評播放'}
 async function talk(){const m=lead();if(!m||!m.f)return;pause();setEd(0);const id=talkId;talking=1;$('tk').textContent='停止講評';const o=other(m),L=[m,...(o.f&&seen(o)?[o]:[])],near=(s,c)=>c.t<-.001?0:c.t===0?1:2;await seekAll(m.an[0]);if(id!==talkId)return;
  for(const[g,t]of[[0,m.an[1]],[1,0],[2,m.an[3]]]){const Q=L.map(s=>s.cs.filter(c=>near(s,c)===g)),n=Math.max(...Q.map(q=>q.length));if(!n)continue;if(t>m.now+.02){await new Promise(r=>{stopOk=r;stopAt=t;play()});if(id!==talkId)return}else{await seekAll(t);if(id!==talkId)return}talking=1;$('pp').textContent='暫停';
@@ -564,8 +604,8 @@ function notes(){for(const s of SS)s.cs=rd(s)&&s.f?comment(s):[];const A=SS.filt
  $('cl2').innerHTML=!A.length?'':`<div class="${A.length>1?'pair2':''}">${A.map(s=>`<div><h3>${A.length>1?s.id+' 的講評':'講評'}</h3>${s.cs.map((c,i)=>`<button class="it" data-s="${s.id}" data-i="${i}"><span class="t${c.k}">${TONE[c.k]}</span><b>${c.title}</b><br>${c.text}</button>`).join('')}${s.cs.skip?`<p>有 ${s.cs.skip} 項因為手腳朝向鏡頭或被擋住，量不準，所以不評論。</p>`:''}</div>`).join('')}</div><p>點任一則會跳到那個畫面。參考值以成人投手為主，出自<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9950989">投球生物力學臨床指南</a>與<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6542879/">投球動作分析指南</a>。單一鏡頭量的角度會有誤差，超出範圍不等於動作錯誤，也不能判斷會不會受傷。</p>`}
 /* 跟著時間更新的部分 */
 function ui(full){const m=lead();if(!m){$('ph').textContent='';$('cl').textContent='';$('st').innerHTML='';$('st').dataset.k='';$('lv').innerHTML='';$('dirs').innerHTML='';chart();scene();return}
- const a=m.an[0],b=m.an[3],t=m.now;if(document.activeElement!==$('fr')||playing)$('fr').value=1000*(t-a)/(b-a);$('ph').textContent=phase(m,t);const sp=stepAt(m,t),no=m.nolift&&(m.tk0??0)<=a+.01;if($('st').dataset.k!==sp+'|'+no){$('st').dataset.k=sp+'|'+no;$('st').innerHTML=STEP.map((n,i)=>`<li${i===sp?' aria-current="step"':i<sp?' class="dn"':''}${!i&&no?' class="na"':''}>${n}</li>`).join('')}$('cl').textContent=Math.abs(t)<.012?'出手瞬間':`出手${t>0?'後':'前'} ${Math.abs(t).toFixed(2)} 秒`;
- const P=SS.map(s=>s.f&&!s.busy?at(s,s.now):null),two=P[0]&&P[1];
+ const a=m.an[0],b=m.an[3],t=m.now;if(document.activeElement!==$('fr')||playing)$('fr').value=1000*(t-a)/(b-a);const ts=nw(m);$('ph').textContent=phase(m,ts);const sp=stepAt(m,ts),no=m.nolift&&(m.tk0??0)<=a+.01;if($('st').dataset.k!==sp+'|'+no){$('st').dataset.k=sp+'|'+no;$('st').innerHTML=STEP.map((n,i)=>`<li${i===sp?' aria-current="step"':i<sp?' class="dn"':''}${!i&&no?' class="na"':''}>${n}</li>`).join('')}$('cl').textContent=Math.abs(ts)<.012?'出手瞬間':`出手${t>0?'後':'前'} ${Math.abs(t).toFixed(2)} 秒`;
+ const P=SS.map(s=>s.f&&!s.busy?at(s,nw(s)):null),two=P[0]&&P[1];
  $('lv').innerHTML=!P[0]&&!P[1]?'':`<tr><th>這一刻</th>${P[0]?'<th class="oa">A</th>':''}${P[1]?'<th class="ob">B</th>':''}${two?'<th>差</th>':''}</tr>`+Object.values(K).map(([n,f])=>{const v=SS.map((s,i)=>P[i]?Math.round(f(s,P[i])):null);return`<tr><td>${n}</td>${v.map((x,i)=>x==null?'':`<td class="${i?'ob':'oa'}">${x}°</td>`).join('')}${two?`<td><b>${Math.abs(v[0]-v[1])}°</b></td>`:''}</tr>`}).join('');
  $('dirs').innerHTML=[4,3,2,0,-1,13].map(j=>`<tr><th>${j<0?'骨盆':JN[j]}</th>${SS.map((s,i)=>{if(!P[i])return'<td>—</td>';const e=Math.min(N-1,s.u+1),n=at(s,tOf(s,e)),c=camAt(s,s.u),d=camAt(s,e),p=j<0?hip(P[i]):P[i][j],q=j<0?hip(n):n[j],x=(q[0]+d[0]-p[0]-c[0])/s.T,y=(q[1]+d[1]-p[1]-c[1])/s.T,w=words(x,y,s);return`<td>${w==='幾乎不動'?'':`<svg class="${i?'cb':'ca'}" viewBox="-12 -12 24 24" style="transform:rotate(${Math.atan2(y,x)*180/Math.PI}deg)"><path d="M-10 0H8M1-7 9 0 1 7" fill="none" stroke="currentColor" stroke-width="3.4"/></svg>`}${w}</td>`}).join('')}</tr>`).join('');
  cursor();if(full)scene()}
@@ -583,11 +623,11 @@ function all(){for(const s of SS){if(s.f){rekey(s);s.an=anc(s);const q=slow(s);s
  for(const s of SS){const k=s.id;$('nm'+k).textContent=s.name||'還沒有影片';$('hi'+k).textContent=s.has||s.busy?'':'選一支投球影片';$('set'+k).hidden=!s.setup;$('re'+k).hidden=!(s.has&&!s.setup&&!s.busy&&!s.demo);$('big'+k).hidden=!rd(s);$('sd'+k).hidden=!(rd(s)&&s.f&&s.file&&!s.isDef);$('ud'+k).hidden=!(s.isDef&&!s.busy&&!s.setup);$('rt'+k).hidden=!(s.fail&&!s.busy&&!s.setup);$('cx'+k).hidden=!s.an;s.v.style.visibility=s.has?'':'hidden';if(s.mk)marks(s);}
  const two=rd(S.A)&&rd(S.B),both=S.A.f&&S.B.f;if(!two||(mode==='O'&&!both))mode='S';$('md').hidden=!two;$('sy').hidden=!two;$('md').children[1].disabled=!both;$('addb').hidden=!(S.A.has||S.A.busy)||S.B.has||S.B.busy;for(const b of $('md').children)b.setAttribute('aria-pressed',b.dataset.m===mode);
  const e=SS.map(s=>!s.has&&!s.busy),c=$('slots').classList;c.toggle('one',e[0]!==e[1]);for(const m of'ABO')c.toggle('m'+m,!!two&&mode===m);SS.forEach((s,i)=>$('s'+s.id).classList.toggle('empty',e[i]&&!e[1-i]));
- $('undo').disabled=!undo.length;$('ks').innerHTML=Object.entries(K).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===key}">${v[0]}</button>`).join('');SS.forEach(draw);tables();summary();notes();chart();ui(1);fixUI();steps()}
+ $('undo').disabled=!undo.length;$('ks').innerHTML=Object.entries(K).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===key}">${v[0]}</button>`).join('');SS.forEach(draw);SS.forEach(soloSet);tables();summary();notes();chart();ui(1);fixUI();steps()}
 const setEd=v=>{opt.ed=v;if(v)pause();$('ed').setAttribute('aria-pressed',!!v);SS.forEach(s=>{$('st'+s.id).classList.toggle('ed',!!v);draw(s)})};
 function setMode(m){const t=lead()?.now||0;pause();mode=m;all();SS.forEach(focus);const l=lead();if(l)seekAll(Math.max(l.an[0],Math.min(l.an[3],l===S.A||!rd(S.A)?t:mapT(S.A,l,t)[0])))}
 /* 拖動一個關節時，前後短時間內的位置也跟著平滑調整 */
-function nudge(s,j,d,base){const n=-s.f[0].t,w=Math.max(.03,n*(Math.abs(s.now)<n*.18?.05:.13));s.tk=base.map(a=>{const h=1-Math.abs(a.t-s.now)/w;if(h<=0)return a;const p=a.p.slice();p[j]=[p[j][0]+d[0]*h,p[j][1]+d[1]*h,h>.5?1:p[j][2],p[j][3]];return{t:a.t,p}})}
+function nudge(s,j,d,base){const n=-s.f[0].t,n0=nw(s),w=Math.max(.03,n*(Math.abs(n0)<n*.18?.05:.13));s.tk=base.map(a=>{const h=1-Math.abs(a.t-n0)/w;if(h<=0)return a;const p=a.p.slice();p[j]=[p[j][0]+d[0]*h,p[j][1]+d[1]*h,h>.5?1:p[j][2],p[j][3]];return{t:a.t,p}})}
 for(const s of SS){const k=s.id,on=(i,e,f)=>$(i+k).addEventListener(e,f);hook(s);
  on('file','change',e=>{pick(s,e.target.files);setTimeout(()=>e.target.value='',500)});
  on('st','dragover',e=>{e.preventDefault();$('st'+k).classList.add('over')});on('st','dragleave',()=>$('st'+k).classList.remove('over'));on('st','drop',e=>{e.preventDefault();$('st'+k).classList.remove('over');pick(s,e.dataTransfer.files)});
@@ -595,6 +635,7 @@ for(const s of SS){const k=s.id,on=(i,e,f)=>$(i+k).addEventListener(e,f);hook(s)
  [0,1,2].forEach(i=>on('m'+i,'click',()=>{if(!i)s.nolift=0;s.mk[i]=s.v.currentTime;marks(s);say(s,'')}));
  on('go','click',()=>{s.cache={};detect(s)});on('man','click',()=>run(s,1));on('stop','click',()=>s.ctl?.abort());on('sp','change',e=>{s.spd=+e.target.value;timing()});
  on('sd','click',()=>setDef(s));on('ud','click',async()=>{try{await store('readwrite',t=>t.delete('a'))}catch(e){}clear(s);s.name='還沒有影片';s.v.removeAttribute('src');$('lead').textContent='選一或兩支影片，就會自動分析，把骨架貼在人身上。';say(s,'已取消預設影片。');all()});on('rt','click',()=>{s.fail=0;const j=line.then(()=>{if(s.busy)return;return detect(s,1)});line=j.catch(()=>{})});on('re','click',()=>{pause();setEd(0);s.setup=1;s.z=1;s.cx=s.cy=.5;all();goV(s,s.mk[1])});on('cx','click',()=>{s.setup=0;all();focus(s);seekAll(lead()?.now||0)});
+ on('pw','click',()=>solo(s));on('wt','input',e=>{pause();s.so=1;goV(s,e.target.value/1000*s.v.duration).then(()=>{if(s===lead())ui(1)})});on('qc','click',e=>{const b=e.target.closest('button');if(!b)return;pause();s.so=1;go(s,+b.dataset.q).then(()=>{if(s===lead())ui(1)});$('st'+k).scrollIntoView({block:'nearest',behavior:'smooth'})});on('sx','click',e=>{const b=e.target.closest('button');if(!b)return;pause();s.so=1;go(s,+b.dataset.t).then(()=>{if(s===lead())ui(1)});if(!e.detail)return;$('st'+k).scrollIntoView({block:'nearest',behavior:'smooth'})});
  on('big','click',()=>{if(rd(S.A)&&rd(S.B))setMode(k);full(1)});
  /* 手勢：一指移動、兩指縮放、修正關節、框住投手 */
  const st=$('st'+k),pt=new Map();let g=null;const xy=e=>{const r=st.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]},inv=q=>[(q[0]-s.tf.x)/s.tf.k,(q[1]-s.tf.y)/s.tf.k];
@@ -602,7 +643,7 @@ for(const s of SS){const k=s.id,on=(i,e,f)=>$(i+k).addEventListener(e,f);hook(s)
  st.addEventListener('pointerdown',e=>{if(!s.has||!s.tf||s.busy)return;const q=xy(e);pt.set(e.pointerId,q);st.setPointerCapture(e.pointerId);
   if(pt.size===2){const[a,b]=[...pt.values()];g={pin:dist(a,b),z:s.z}}
   else if(s.setup)g={box:inv(q)};
-  else if(opt.ed&&s.f){const p=at(s,s.now);let b=-1,m=30;p.forEach((j,i)=>{const d=dist([j[0]*s.tf.k+s.tf.x,j[1]*s.tf.k+s.tf.y],q);if(d<m){m=d;b=i}});if(b>=0){pause();undo.push([s,s.tk]);s.hot=b;g={j:b,o:inv(q),base:s.tk};draw(s)}else g={pan:q,cx:s.cx,cy:s.cy}}
+  else if(opt.ed&&s.f){const p=at(s,nw(s));let b=-1,m=30;p.forEach((j,i)=>{const d=dist([j[0]*s.tf.k+s.tf.x,j[1]*s.tf.k+s.tf.y],q);if(d<m){m=d;b=i}});if(b>=0){pause();undo.push([s,s.tk]);s.hot=b;g={j:b,o:inv(q),base:s.tk};draw(s)}else g={pan:q,cx:s.cx,cy:s.cy}}
   else g={pan:q,cx:s.cx,cy:s.cy,t:performance.now()}});
  st.addEventListener('pointermove',e=>{if(!g||!pt.has(e.pointerId))return;const q=xy(e);pt.set(e.pointerId,q);
   if(g.pin){if(pt.size<2)return;const[a,b]=[...pt.values()];zoomAt(g.z*dist(a,b)/(g.pin||1),mid(a,b))}
@@ -616,7 +657,9 @@ $('fileB2').addEventListener('change',e=>{pick(S.B,e.target.files);setTimeout(()
 $('pp').onclick=()=>{const w=playing||talking;pause();if(!w)play()};
 $('tk').onclick=()=>talking?pause():talk();
 $('cl2').onclick=e=>{const b=e.target.closest('.it');if(b)one(S[b.dataset.s],+b.dataset.i)};
-const hop=d=>{pause();const m=lead();if(m)seekAll(opt.fx?Math.max(-m.r0,Math.min(m.v.duration-.02-m.r0,m.now+d)):Math.max(m.an[0],Math.min(m.an[3],m.now+d)))};$('bk').onclick=()=>hop(-1/30);$('fw').onclick=()=>hop(1/30);
+/* 按一次就換一張畫面；同一張畫面停很多格時，不會按了沒反應 */
+const nx=(s,d)=>{const P=s.pc,t=s.now+s.r0,i=P?.length?picAt(s,t):-1,q=i<0?null:P[i+d],e=q&&(q.a+q.b)/2;return q&&Math.abs(e-t)<.2?e-s.r0:s.now+d/30};
+const hop=d=>{pause();const m=lead();if(m){const t=nx(m,d);seekAll(opt.fx?Math.max(-m.r0,Math.min(m.v.duration-.02-m.r0,t)):Math.max(m.an[0],Math.min(m.an[3],t)))}};$('bk').onclick=()=>hop(-1);$('fw').onclick=()=>hop(1);
 $('fr').addEventListener('input',e=>{pause();const m=lead();if(m)seekAll(m.an[0]+(m.an[3]-m.an[0])*e.target.value/1000)});
 $('jp').onclick=e=>{const j=e.target.dataset.j,m=lead();if(!j||!m)return;pause();seekAll(j==='3'?m.an[3]*.6:m.an[j])};
 /* 時間點判錯時，把目前這一格直接設成正確的時間點，馬上重算 */
@@ -642,9 +685,9 @@ $('ask').onclick=async()=>{const b=$('ask');b.disabled=true;$('askm').textConten
 /* ---- 開始 ---- */
 /* 預設影片存在這個瀏覽器裡（IndexedDB），不會上傳 */
 const store=(mode,fn)=>new Promise((r,j)=>{const q=indexedDB.open('pitch-default',1);q.onupgradeneeded=()=>q.result.createObjectStore('v');q.onerror=()=>j(q.error);q.onsuccess=()=>{const d=q.result,t=d.transaction('v',mode),x=fn(t.objectStore('v'));t.oncomplete=()=>{d.close();r(x.result)};t.onerror=t.onabort=()=>{d.close();j(t.error)}}});
-const KEEP=['name','hand','view','r0','mk','f','tk','tl','tk0','fx','raw','far','more','moreH','rawBox','box','lift','nolift','spd','ai','real','keys','dv'],DV=4;
+const KEEP=['pc','fg','qc','name','hand','view','r0','mk','f','tk','tl','tk0','fx','raw','far','more','moreH','rawBox','box','lift','nolift','spd','ai','real','keys','dv'],DV=5;
 /* 小圖也一起存，之後改時間點時還能用畫面校正手臂 */
-async function putDef(s){const o={};for(const k of KEEP)o[k]=s[k];o.dv=DV;if(o.raw)o.raw=o.raw.map(x=>({...x,alt:undefined}));o.th=(s.th||[]).map(x=>({t:x.t,b:x.b,u:x.c.toDataURL('image/jpeg',.85)}));o.type=s.file.type||'video/mp4';o.data=await s.file.arrayBuffer();await store('readwrite',t=>t.put(o,'a'))}
+async function putDef(s){const o={};for(const k of KEEP)o[k]=s[k];o.dv=DV;if(o.pc)o.pc=o.pc.map(({a,b,t})=>({a,b,t}));if(o.raw)o.raw=o.raw.map(x=>({...x,alt:undefined}));o.th=(s.th||[]).map(x=>({t:x.t,b:x.b,u:x.c.toDataURL('image/jpeg',.85)}));o.type=s.file.type||'video/mp4';o.data=await s.file.arrayBuffer();await store('readwrite',t=>t.put(o,'a'))}
 async function getTh(a){const L=[];for(const x of a||[])try{const m=new Image();m.src=x.u;await m.decode();const c=document.createElement('canvas');c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0);L.push({t:x.t,b:x.b,c})}catch(e){}return L}
 async function setDef(s){const b=$('sd'+s.id);b.disabled=true;try{await putDef(s);for(const x of SS)x.isDef=0;s.isDef=1;all();say(s,'已設為預設影片。之後用這個瀏覽器打開網站，會直接顯示這支影片和分析結果。')}catch(e){say(s,'存不進去，可能是影片太大或瀏覽器不允許儲存。請剪短一點再試。')}b.disabled=false}
 /* 判定方法更新後，存起來的舊結果不能再用：自動用新方法重新分析，再存回去。自己改過的時間點會保留 */
@@ -659,7 +702,7 @@ window.pitchInUse=()=>SS.some(s=>s.busy||s.has&&!s.isDef);S.A.name=S.B.name='還
 }
 </script><script>
 /* 離線：把所有檔案存進裝置，之後由 sw.js 從裝置讀取 */
-{const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "heavy-1.bin", "heavy-2.bin", "pose.js", "pose_landmark_full.tflite", "pose_solution_packed_assets.data", "pose_solution_packed_assets_loader.js", "pose_solution_simd_wasm_bin.js", "pose_solution_simd_wasm_bin.wasm", "pose_web.binarypb"],C='pitch-v2',VER='20261225-6',ns=document.getElementById('ns'),up=document.getElementById('upd'),b=document.getElementById('ins');let ask=null;
+{const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "heavy-1.bin", "heavy-2.bin", "pose.js", "pose_landmark_full.tflite", "pose_solution_packed_assets.data", "pose_solution_packed_assets_loader.js", "pose_solution_simd_wasm_bin.js", "pose_solution_simd_wasm_bin.wasm", "pose_web.binarypb"],C='pitch-v2',VER='20261225-7',ns=document.getElementById('ns'),up=document.getElementById('upd'),b=document.getElementById('ins');let ask=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;b.hidden=false});b.onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;b.hidden=true};addEventListener('appinstalled',()=>b.hidden=true);
 /* 自動更新：有網路時看看有沒有新版，先存好再換上；正在用影片時不打斷，改顯示按鈕 */
 let last=0,tried='',fresh=0;try{tried=sessionStorage.getItem('pv')||'';fresh=tried===VER;sessionStorage.removeItem('pv')}catch(e){}const go=v=>{try{sessionStorage.setItem('pv',v)}catch(e){}location.reload()},check=async()=>{if(!navigator.onLine||Date.now()-last<60000)return;last=Date.now();try{const q=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!q.ok)return;const v=(await q.text()).trim();if(!v||v===VER)return;
