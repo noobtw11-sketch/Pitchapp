@@ -326,7 +326,7 @@ function armFix(s,K,tl,r){const n=K.length;if(n<5)return K;const T=med(K.map(x=>
  for(const[j,l]of[[2,.4],[5,.4],[9,.5],[12,.5],[10,.6],[13,.6],[14,.7],[15,.7]]){const b=K.map(()=>0);jump(j,l,b,1);for(let i=0;i<n;i++)if(b[i]){let a=i-1,c=i+1;while(a>=0&&b[a])a--;while(c<n&&b[c])c++;if(a<0||c>=n)continue;const u=(K[i].t-K[a].t)/(K[c].t-K[a].t||1),A=rel(K[a],K[a].p[j]),B=rel(K[c],K[c].p[j]),q=K[i].p[j];K[i].p[j]=[K[i].p[1][0]+A[0]+(B[0]-A[0])*u,K[i].p[1][1]+A[1]+(B[1]-A[1])*u,.3,q[3]];fixed++}}
  const flags=(S,E,W,OE,OW)=>{const Lu=q85(S,E,W,0,.6*T),Lf=q85(S,E,W,1,.55*T),b=K.map(x=>{const p=x.p,u=pol(p[S],p[E]),f=pol(p[E],p[W]),fold=180-Math.abs(wr(u[0]-f[0]))*180/PI;return p[E][2]<.3||u[1]>1.45*Lu?2:p[W][2]<.35||f[1]>1.5*Lf||fold<26&&p[W][2]<.8||inS(x)&&f[1]<.3*Lf&&p[W][2]<.65?1:0});jump(E,.5,b,2);jump(W,.95,b,1);
   /* 兩隻手疊在一起：跳得比較遠的那隻是認錯的 */
-  for(let i=0;i<n;i++)if(inS(K[i])&&dist(K[i].p[W],K[i].p[OW])<.18*T&&dist(K[i].p[E],K[i].p[OE])<.3*T){let a=i-1;while(a>0&&dist(K[a].p[E],K[a].p[OE])<.3*T)a--;if(a>=0&&dv(a,i,E)>dv(a,i,OE)+.1*T)b[i]=2}return{b,Lu,Lf}};
+  for(let i=0;i<n;i++)if(inS(K[i])&&(S!==2||K[i].t<r-D*.02)&&dist(K[i].p[W],K[i].p[OW])<.18*T&&dist(K[i].p[E],K[i].p[OE])<.3*T){let a=i-1;while(a>0&&dist(K[a].p[E],K[a].p[OE])<.3*T)a--;if(a>=0&&dv(a,i,E)>dv(a,i,OE)+.1*T)b[i]=2}return{b,Lu,Lf}};
  const inter=(i,G)=>{let a=i-1,b=i+1;while(a>=0&&!G[a])a--;while(b<n&&!G[b])b++;const A=a>=0?G[a]:G[b],B=b<n?G[b]:G[a];if(!A)return null;const u=a>=0&&b<n?(K[i].t-K[a].t)/(K[b].t-K[a].t||1):0;return[A[0]+wr(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u,A[2]+wr(B[2]-A[2])*u,A[3]+(B[3]-A[3])*u]};
  const put=(x,E,W,e,w,v=.3)=>{if(e)x.p[E]=[e[0],e[1],v,x.p[E][3]];if(w)x.p[W]=[w[0],w[1],v,x.p[W][3]];x.fx=1;fixed++};
  const arm=(S,E,W,OE,OW,thr)=>{const{b,Lu,Lf}=flags(S,E,W,OE,OW),G=K.map((x,i)=>b[i]?null:[...pol(x.p[S],x.p[E]),...pol(x.p[E],x.p[W])]);if(G.filter(Boolean).length<3)return;
@@ -347,7 +347,7 @@ function armFix(s,K,tl,r){const n=K.length;if(n<5)return K;const T=med(K.map(x=>
     if(post)P=P.map((v,j)=>v-step(C[C.length-1][j],K[I[I.length-1][0]],post[0],K[I[I.length-1][0]+1]));
     let j=P.indexOf(Math.max(...P));for(let k=C.length-1;k>=0;k--){const c=C[k][j],i=I[k][0],x=K[i];done.add(i);if(!c.own){const e=dist(c.q,x.p[E])>(x.p[E][2]>.6?.24:.16)*T||b[i]===2,w=dist(c.w,x.p[W])>(x.p[W][2]>.6?.3:.2)*T||b[i];if(e||w)put(x,E,W,e?c.q:null,w?c.w:null,c.g>.5?.5:.3)}if(k)j=B[k-1][j]}}}
   for(let i=0;i<n;i++)if(b[i]&&!done.has(i)){const g=inter(i,G);if(!g)continue;const q=b[i]===2?pt(K[i].p[S],g[0],Math.max(.35*Lu,g[1])):K[i].p[E];put(K[i],E,W,b[i]===2?q:null,pt(q,g[2],Math.max(.4*Lf,g[3])))}};
- arm(2,3,4,6,7,1);arm(5,6,7,3,4,0);s.fixed=fixed;return K}
+ if(!s.armOff)arm(2,3,4,6,7,1);arm(5,6,7,3,4,0);s.fixed=fixed;return K}
 const joinK=(s,TW,tl,r)=>{const K=s.raw.concat(s.far||[]).map(x=>toKey(x,s.hand,TW)).concat((s.more||[]).map(x=>({t:x.t,p:x.p.map(q=>[...q])}))).sort((x,y)=>x.t-y.t);tidy(K);return tl==null?K:armFix(s,K,tl,r)};
 /* 結果先給人看，剩下還沒看過的每一格在背景補齊（播放時暫停），骨架才會每一格都貼著人 */
 async function fillMore(s){const R=s.raw,tk=s.tok;if(!R||!s.real||s.fill===R)return;s.fill=R;const v=document.createElement('video'),ok=()=>s.raw===R&&s.tok===tk&&!undo.length&&!opt.ed,TW=med(R.map(r=>r.wt)),m0=$('msg'+s.id).textContent;v.muted=true;v.playsInline=true;v.preload='auto';v.setAttribute('aria-hidden','true');v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';document.body.append(v);
@@ -365,7 +365,9 @@ function settle(s){/* 由已偵測的每一格算出各個時間點與骨架；�
  const R=s.raw,T=med(R.map(r=>r.T)),TW=med(R.map(r=>r.wt)),n=R.length,x=s.fx||{},w=s.hand==='L'?15:16,at0=t=>{let b=0;R.forEach((r,i)=>{if(Math.abs(r.t-t)<Math.abs(R[b].t-t))b=i});return b};
  const sm=R.map((_,i)=>i&&i<n-1?(vel(R,i,w,T)+vel(R,i+1,w,T))/2:vel(R,i,w,T));let e=events(R,s.hand==='L',T,null,x.r!=null?at0(x.r):null);if(s.moreH!==s.hand){s.more=[];s.moreH=s.hand}
  /* 先修正手臂，再用修正後的手臂重算一次時間點，出手才不會被認錯的手帶偏 */
- let K0=null,kt='';const few=R.filter(q=>q.t>=R[e.il].t&&q.t<=R[e.ir].t).length<=14;if(s.th?.length&&few)for(let z=0;z<3;z++){const u=R[e.il].t,w=x.r??R[e.ir].t;kt=u+'|'+w;K0=joinK(s,TW,u,w);if(!s.fixed)break;const M=s.hand==='L'?[[13,3],[15,4],[14,6],[16,7]]:[[14,3],[16,4],[13,6],[15,7]],by=new Map(K0.map(k=>[k.t,k])),R2=R.map(r=>{const k=by.get(r.t);if(!k?.fx)return r;const q=r.q.slice();for(const[j,i]of M)q[j]=[k.p[i][0],k.p[i][1],Math.max(q[j][2],k.p[i][2]),q[j][3]];return{...r,q}});e=events(R2,s.hand==='L',T,null,x.r!=null?at0(x.r):null);if(kt===R[e.il].t+'|'+(x.r??R[e.ir].t))break}
+ let K0=null,kt='';s.armOff=0;if(s.th?.length)for(let z=0;z<3;z++){const u=R[e.il].t,w=x.r??R[e.ir].t;kt=u+'|'+w;K0=joinK(s,TW,u,w);if(!s.fixed)break;const M=s.hand==='L'?[[13,3],[15,4],[14,6],[16,7]]:[[14,3],[16,4],[13,6],[15,7]],by=new Map(K0.map(k=>[k.t,k])),R2=R.map(r=>{const k=by.get(r.t);if(!k?.fx)return r;const q=r.q.slice();for(const[j,i]of M)q[j]=[k.p[i][0],k.p[i][1],Math.max(q[j][2],k.p[i][2]),q[j][3]];return{...r,q}});const e2=events(R2,s.hand==='L',T,null,x.r!=null?at0(x.r):null);
+  /* 保險：改完之後整串動作反而變得不像投球，就不採用 */
+  if(e2.q<e.q-.6){s.armOff=1;K0=null;break}e=e2;if(kt===R[e.il].t+'|'+(x.r??R[e.ir].t))break}
  const r=x.r??R[e.ir].t;let a=x.a??(e.nolift?R[0].t:R[e.ia].t),b=x.b??R[e.ie].t,l=x.l??R[e.il].t;s.nolift=x.a==null&&e.nolift?1:0;if(!(a<r-.05))a=Math.max(0,Math.min(R[0].t,r-.06));if(!(b>r+.02))b=r+.02;l=Math.max(a+.01,Math.min(r-.01,l));const pk=Math.max(a,Math.min(l,R[e.ik].t));
  const K=K0&&kt===l+'|'+r?K0:joinK(s,TW,l,r);
  /* 動作慢的地方稍微平滑，減少抖動；快的地方完全不動 */
@@ -650,7 +652,7 @@ window.pitchInUse=()=>SS.some(s=>s.busy||s.has&&!s.isDef);S.A.name=S.B.name='還
 }
 </script><script>
 /* 離線：把所有檔案存進裝置，之後由 sw.js 從裝置讀取 */
-{const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "heavy-1.bin", "heavy-2.bin", "pose.js", "pose_landmark_full.tflite", "pose_solution_packed_assets.data", "pose_solution_packed_assets_loader.js", "pose_solution_simd_wasm_bin.js", "pose_solution_simd_wasm_bin.wasm", "pose_web.binarypb"],C='pitch-v2',VER='20261225-4',ns=document.getElementById('ns'),up=document.getElementById('upd'),b=document.getElementById('ins');let ask=null;
+{const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "heavy-1.bin", "heavy-2.bin", "pose.js", "pose_landmark_full.tflite", "pose_solution_packed_assets.data", "pose_solution_packed_assets_loader.js", "pose_solution_simd_wasm_bin.js", "pose_solution_simd_wasm_bin.wasm", "pose_web.binarypb"],C='pitch-v2',VER='20261225-5',ns=document.getElementById('ns'),up=document.getElementById('upd'),b=document.getElementById('ins');let ask=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;b.hidden=false});b.onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;b.hidden=true};addEventListener('appinstalled',()=>b.hidden=true);
 /* 自動更新：有網路時看看有沒有新版，先存好再換上；正在用影片時不打斷，改顯示按鈕 */
 let last=0,tried='',fresh=0;try{tried=sessionStorage.getItem('pv')||'';fresh=tried===VER;sessionStorage.removeItem('pv')}catch(e){}const go=v=>{try{sessionStorage.setItem('pv',v)}catch(e){}location.reload()},check=async()=>{if(!navigator.onLine||Date.now()-last<60000)return;last=Date.now();try{const q=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!q.ok)return;const v=(await q.text()).trim();if(!v||v===VER)return;
